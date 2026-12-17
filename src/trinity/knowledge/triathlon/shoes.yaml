@@ -1,0 +1,59 @@
+# Lifespan bands and the rule that turns a run name into "fast" or "easy".
+#
+# A pair in the athlete's ledger picks a class, or sets its own lifespan_km.
+# Amber fires at amber_fraction_of_low times the low end. Red fires at the
+# high end. These are typical ranges, not a guarantee for one athlete.
+#
+# Foam and outsole are different deaths. A race shoe's foam often goes flat
+# while the outsole still looks fine. A shoe with exposed foam can lose the
+# outsole first. The band below is the earlier of the two, where a review
+# says which one.
+schema_version: 1
+
+alerts:
+  amber_fraction_of_low: 0.8
+
+# Substrings, matched case-insensitively. "Carrera" is not here: on a
+# Spanish-language Garmin it is the word for a run, not a race.
+fast_name_markers:
+  - threshold
+  - vo2
+  - tempo
+  - anaerobic
+  - sprint
+  - hill
+  - race
+  - multisport
+  - multideporte
+
+# "Run 4x10", "run 2x20", "Run 6x3".
+fast_interval_pattern: '(?i)\brun\s+\d+\s*x\s*\d+'
+
+classes:
+  daily:
+    # 300-500 miles, the usual road-shoe replacement band.
+    lifespan_km: [483, 805]
+    source: >-
+      300-500 miles at 1.609 km/mile. Nike Pegasus 42: RunRepeat's abrasion
+      test wore 0.8 mm off the outsole and called that strong long-term
+      durability (https://runrepeat.com/nike-pegasus-42). No maker mileage
+      sentence was retrieved for the Pegasus 42.
+  race:
+    # 150-200 miles. Foam life of the previous Vaporfly, which is the
+    # best published number for a ZoomX race shoe. The Vaporfly 4 may
+    # lose the outsole sooner because ZoomX is left exposed.
+    lifespan_km: [241, 322]
+    source: >-
+      Doctors of Running, Nike Vaporfly 4 review (2025): 150-200 miles on
+      several Vaporfly 3s before the ZoomX lost its resilience. The same
+      review expects the 4's exposed midfoot foam to end the shoe earlier.
+      https://www.doctorsofrunning.com/nike-vaporfly-4-review/
+  super_trainer:
+    # Same 300-500 mile band as a daily trainer. The Mach X 2's outsole
+    # can die well before that where the foam is left bare.
+    lifespan_km: [483, 805]
+    source: >-
+      300-500 miles at 1.609 km/mile. Doctors of Running, Hoka Mach X 2
+      review: one tester was through the outsole rubber before 50 miles
+      (80 km) and into the foam; another had almost no wear at 30 miles.
+      https://www.doctorsofrunning.com/hoka-mach-x-2-review-2024-super-snappy/

@@ -108,6 +108,7 @@ cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 | `trinity food-map` | Resolve food concepts into product → USDA mappings, pinned once settled. |
 | `trinity nutrition` | Build the bounded nutrition digest (fueling and recovery). |
 | `trinity health` | Build the bounded health digest: lab results against their ranges, plus wellness. |
+| `trinity shoes` | Flag each running shoe against its lifespan. Ledger: `data/shoes/pairs.yaml`. |
 | `trinity validate PLAN.json` | Run the deterministic guardrails. Exits non-zero on errors. |
 | `trinity push PLAN.json` | Validate, then upsert the plan's events to intervals.icu. `--dry-run` writes them to a file instead. |
 | `trinity build-plan SPEC.yaml` | Lint a season spec, then build its plan JSON. |

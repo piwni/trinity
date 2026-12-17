@@ -54,6 +54,10 @@ def load_zones() -> dict[str, Any]:
     return _load("zones.yaml")
 
 
+def load_shoe_rules() -> dict[str, Any]:
+    return _load("shoes.yaml")
+
+
 def load_facts() -> list[dict]:
     """Dated facts the spec linter checks prose against. Empty if the file is absent."""
     file = path("facts.yaml")

@@ -43,6 +43,16 @@ def health_records_path() -> Path:
     return get_config().data_dir / "health" / "records.yaml"
 
 
+def shoes_ledger_path() -> Path:
+    """Which pairs are in rotation. Private; fetch never writes it."""
+    return get_config().data_dir / "shoes" / "pairs.yaml"
+
+
+def shoes_report_path(athlete: str = DEFAULT_ATHLETE) -> Path:
+    """Latest shoe-mileage flags, for the coach."""
+    return get_config().context_dir / f"shoes-{athlete}.json"
+
+
 def durability_path(athlete: str = DEFAULT_ATHLETE) -> Path:
     """Stream-computed decoupling / fade. Outside raw/ so `fetch` never overwrites it."""
     return get_config().data_dir / f"durability-{athlete}.json"

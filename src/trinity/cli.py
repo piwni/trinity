@@ -8,6 +8,7 @@
     trinity fitatu-import  ingest Fitatu nutrition exports -> raw store
     trinity nutrition   build the bounded nutrition digest (fueling+recovery) (+persist)
     trinity health      build the bounded health digest (labs+wellness) (+persist)
+    trinity shoes       flag each running shoe against its lifespan (+persist)
     trinity validate    run the deterministic guardrails against a plan JSON
     trinity push        validate then push a plan to intervals.icu (gated)
     trinity build-plan     lint a season spec, then build its plan JSON
@@ -62,6 +63,8 @@ from trinity.storage.paths import (
     plan_path,
     profile_path,
     readiness_path,
+    shoes_ledger_path,
+    shoes_report_path,
 )
 
 app = typer.Typer(add_completion=False, help="Triathlete analysis + AI training planning.")
@@ -578,6 +581,63 @@ def nutrition(athlete: str = typer.Option("athlete", help="Athlete id.")):
 
 
 @app.command()
+def shoes(athlete: str = typer.Option("athlete", help="Athlete id.")):
+    """Flag each running shoe against its lifespan and persist the report.
+
+    The ledger is data/shoes/pairs.yaml. Kilometres already counted by hand sit
+    in opening_km. Runs on or after count_from are added from the activity store.
+    A fast run (threshold, VO2, hills, a race, "Run 4x10") goes to the fast pair;
+    every other run goes to the easy pair. Amber is 80% of the low end of the
+    expected life. Red is the high end. Ranges are typical, not a guarantee.
+    """
+    from trinity.analysis.shoes import ShoeLedgerError, evaluate, load_ledger
+    from trinity.knowledge import load_shoe_rules
+
+    ledger_file = shoes_ledger_path()
+    if not ledger_file.exists():
+        console.print(f"[yellow]No shoe ledger yet.[/] Copy data/fixtures/shoes.sample.yaml "
+                      f"to {ledger_file} and edit it.")
+        raise typer.Exit(1)
+    try:
+        ledger = load_ledger(ledger_file)
+        rules = load_shoe_rules()
+    except ShoeLedgerError as exc:
+        console.print(str(exc), style="red", markup=False)
+        raise typer.Exit(2) from exc
+    acts, _well = _load_frames()
+    try:
+        report = evaluate(acts, ledger, rules, as_of=dt.date.today())
+    except ShoeLedgerError as exc:
+        console.print(str(exc), style="red", markup=False)
+        raise typer.Exit(2) from exc
+    out = shoes_report_path(athlete)
+    save_json(out, report.model_dump(mode="json"))
+
+    colors = {"green": "green", "amber": "yellow", "red": "red"}
+    flag = report.overall_flag.value
+    console.print(f"Shoes: [bold {colors[flag]}]{flag.upper()}[/] as of {report.as_of} "
+                  f"({len(report.pairs)} pair(s))")
+    table = Table("pair", "role", "km", "lifespan km", "flag")
+    for pair in report.pairs:
+        state = "" if pair.active else " retired"
+        table.add_row(
+            escape(pair.name + state),
+            pair.role,
+            f"{pair.used_km:.0f}",
+            f"{pair.lifespan_km_low:.0f}-{pair.lifespan_km_high:.0f}",
+            f"[{colors[pair.flag.value]}]{pair.flag.value}[/]",
+        )
+    console.print(table)
+    for line in report.alerts:
+        color = "red" if "past" in line else "yellow"
+        console.print(f"  [{color}]{escape(line)}[/]")
+    if report.unassigned_km:
+        console.print(f"  [yellow]{report.unassigned_km:.0f} km of runs since the rotation "
+                      f"started did not match a pair.[/]")
+    console.print(f"[dim]saved {out}[/]")
+
+
+@app.command()
 def health(athlete: str = typer.Option("athlete", help="Athlete id.")):
     """Build the bounded health digest (lab results + wellness) and persist it.
 
@@ -759,6 +819,7 @@ def build_horizon(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from exc
     typer.echo(f"Wrote {out} ({weeks} weeks, {run_km:.0f} km run)")
+
 
 
 @app.command(name="render-pdf")

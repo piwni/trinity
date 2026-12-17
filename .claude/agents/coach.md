@@ -39,6 +39,10 @@ Your material:
   for how good athletes actually train.
 - **Whole seasons:** a YAML season spec built with `uv run trinity build-plan`
   and reported with `uv run trinity build-report` (see `examples/`).
+- **Shoes:** `uv run trinity shoes`. Amber means a pair is inside its typical
+  lifespan (from 80% of the low end). Red means it has reached the high end.
+  An active red pair is finished for that role. The ranges are typical, not a
+  guarantee. The ledger is `data/shoes/pairs.yaml`.
 
 Two things hold whatever the athlete asks for. A plan with validation errors is
 never pushed. And the readiness flag is a gate, not a suggestion: a red flag
