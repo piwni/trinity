@@ -3,6 +3,8 @@
 The ledger (``data/shoes/pairs.yaml``, private) says which pairs exist, which
 role each one takes, and how many kilometres were already counted by hand.
 Runs on or after a pair's ``count_from`` are added from the activity store.
+``retired`` is the first day the pair is not worn, so that day belongs to the
+next pair. A run on a day with a transition activity is a race leg.
 A run is fast when its name says so (threshold, VO2, hills, a race, ``Run 4x10``);
 everything else is easy. ``Carrera`` is not a race: on a Spanish-language watch
 it is just the word for a run.
@@ -14,6 +16,7 @@ high end. Both bounds are typical ranges, not a promise for one athlete.
 from __future__ import annotations
 
 import datetime as dt
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -24,6 +27,9 @@ import yaml
 from trinity.models.shoes import ShoeFlag, ShoePairResult, ShoeReport
 
 ROLES = {"easy", "fast"}
+# fetch maps VirtualRun / TrailRun onto these sport strings. A treadmill run
+# is still a run for shoe wear.
+RUN_SPORTS = {"run", "trailrun", "virtualrun", "treadmill"}
 
 
 class ShoeLedgerError(ValueError):
@@ -40,11 +46,19 @@ def load_ledger(path: Path) -> dict[str, Any]:
     return doc
 
 
-def is_fast_run(name: str | None, rules: dict[str, Any]) -> bool:
-    text = name or ""
+def is_fast_run(name: str | None, rules: dict[str, Any], *, on_race_day: bool = False) -> bool:
+    """True for a threshold, VO2, hill, sprint, or race session.
+
+    A day with a transition activity is a multisport race even when the run
+    file is named like an ordinary run. Markers match at a word start, so
+    "chill" is not a hill session and "grace" is not a race.
+    """
+    if on_race_day:
+        return True
+    text = _as_text(name)
     lowered = text.lower()
     for marker in rules.get("fast_name_markers") or []:
-        if str(marker).lower() in lowered:
+        if re.search(rf"(?<![a-z0-9]){re.escape(str(marker).lower())}", lowered):
             return True
     pattern = rules.get("fast_interval_pattern")
     return bool(pattern and re.search(pattern, text))
@@ -62,9 +76,10 @@ def evaluate(
     added = {p["id"]: 0.0 for p in pairs}
     unassigned = 0.0
     window_start = _window_start(pairs)
+    race_days = _race_days(activities)
 
     for run in _run_rows(activities):
-        role = "fast" if is_fast_run(run["name"], rules) else "easy"
+        role = "fast" if is_fast_run(run["name"], rules, on_race_day=run["date"] in race_days) else "easy"
         claimed = [p for p in pairs if _covers(p, run["date"], role)]
         if len(claimed) > 1:
             ids = ", ".join(p["id"] for p in claimed)
@@ -82,7 +97,9 @@ def evaluate(
         used = pair["opening_km"] + added[pair["id"]]
         low, high = pair["lifespan_km"]
         flag = _flag(used, low, high, fraction)
-        active = pair["retired"] is None or as_of <= pair["retired"]
+        # retired is the first day the pair is not worn, so it is still active
+        # on the day before.
+        active = pair["retired"] is None or as_of < pair["retired"]
         results.append(ShoePairResult(
             id=pair["id"],
             name=pair["name"],
@@ -124,7 +141,7 @@ def _normalize_pair(raw: dict, rules: dict) -> dict:
         lifespan = (float(band[0]), float(band[1]))
     if lifespan[0] <= 0 or lifespan[1] < lifespan[0]:
         raise ShoeLedgerError(f"pair {raw['id']} lifespan must be a positive low-to-high range")
-    return {
+    pair = {
         "id": str(raw["id"]),
         "name": str(raw["name"]),
         "role": role,
@@ -135,6 +152,18 @@ def _normalize_pair(raw: dict, rules: dict) -> dict:
         "opening_km": float(raw.get("opening_km") or 0),
         "lifespan_km": lifespan,
     }
+    _require_count_from(pair)
+    return pair
+
+
+def _require_count_from(pair: dict) -> None:
+    """A pair still in use has to say when counting starts. A retired pair
+    may keep its whole history in opening_km and leave count_from blank."""
+    if pair["count_from"] is None and pair["retired"] is None:
+        raise ShoeLedgerError(
+            f"pair {pair['id']} is still in rotation and needs count_from, "
+            "or retired set to the first day it is not worn"
+        )
 
 
 def _date(value: Any, pair_id: str, field: str) -> dt.date:
@@ -166,26 +195,55 @@ def _covers(pair: dict, day: dt.date, role: str) -> bool:
         return False
     if day < pair["count_from"] or day < pair["bought"]:
         return False
-    return pair["retired"] is None or day <= pair["retired"]
+    # retired is the first day the pair is not worn, so that day belongs to
+    # the pair that starts then.
+    return pair["retired"] is None or day < pair["retired"]
 
 
 def _run_rows(activities: pd.DataFrame) -> list[dict]:
     if activities is None or activities.empty or "sport" not in activities.columns:
         return []
-    runs = activities[activities["sport"].astype(str).str.lower() == "run"]
+    sport = activities["sport"].astype(str).str.lower()
+    runs = activities[sport.isin(RUN_SPORTS)]
     rows = []
     for rec in runs.to_dict(orient="records"):
-        day = rec.get("date")
-        if isinstance(day, dt.datetime):
-            day = day.date()
-        elif not isinstance(day, dt.date):
-            day = dt.date.fromisoformat(str(day)[:10])
         rows.append({
-            "date": day,
+            "date": _as_date(rec.get("date")),
             "name": rec.get("name"),
-            "km": float(rec.get("distance_m") or 0) / 1000,
+            "km": _kilometres(rec.get("distance_m")),
         })
     return rows
+
+
+def _race_days(activities: pd.DataFrame) -> set[dt.date]:
+    """Days with a transition file. Those runs are race legs, whatever the name."""
+    if activities is None or activities.empty or "sport" not in activities.columns:
+        return set()
+    sport = activities["sport"].astype(str).str.lower()
+    return {_as_date(day) for day in activities.loc[sport == "transition", "date"]}
+
+
+def _as_date(value: Any) -> dt.date:
+    if isinstance(value, dt.datetime):
+        return value.date()
+    if isinstance(value, dt.date):
+        return value
+    return dt.date.fromisoformat(str(value)[:10])
+
+
+def _as_text(name: Any) -> str:
+    if name is None or (isinstance(name, float) and math.isnan(name)):
+        return ""
+    text = str(name).strip()
+    return "" if text.lower() == "nan" else text
+
+
+def _kilometres(distance_m: Any) -> float:
+    try:
+        km = float(distance_m) / 1000
+    except (TypeError, ValueError):
+        return 0.0
+    return 0.0 if math.isnan(km) else km
 
 
 def _flag(used: float, low: float, high: float, amber_fraction: float) -> ShoeFlag:
@@ -201,6 +259,8 @@ def _message(name: str, used: float, low: float, high: float, flag: ShoeFlag, ac
     span = f"{low:.0f}-{high:.0f} km"
     if flag is ShoeFlag.RED:
         return f"{name}: {used:.0f} km is past {span} ({state})."
+    if flag is ShoeFlag.AMBER and used < low:
+        return f"{name}: {used:.0f} km is approaching {span} ({state})."
     if flag is ShoeFlag.AMBER:
         return f"{name}: {used:.0f} km is inside {span} ({state})."
     return f"{name}: {used:.0f} km of {span} ({state})."

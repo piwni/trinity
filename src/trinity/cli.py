@@ -592,6 +592,7 @@ def shoes(athlete: str = typer.Option("athlete", help="Athlete id.")):
     """
     from trinity.analysis.shoes import ShoeLedgerError, evaluate, load_ledger
     from trinity.knowledge import load_shoe_rules
+    from trinity.models.shoes import ShoeFlag
 
     ledger_file = shoes_ledger_path()
     if not ledger_file.exists():
@@ -628,9 +629,11 @@ def shoes(athlete: str = typer.Option("athlete", help="Athlete id.")):
             f"[{colors[pair.flag.value]}]{pair.flag.value}[/]",
         )
     console.print(table)
-    for line in report.alerts:
-        color = "red" if "past" in line else "yellow"
-        console.print(f"  [{color}]{escape(line)}[/]")
+    for pair in report.pairs:
+        if not pair.active or pair.flag is ShoeFlag.GREEN:
+            continue
+        color = "red" if pair.flag is ShoeFlag.RED else "yellow"
+        console.print(f"  [{color}]{escape(pair.message)}[/]")
     if report.unassigned_km:
         console.print(f"  [yellow]{report.unassigned_km:.0f} km of runs since the rotation "
                       f"started did not match a pair.[/]")
