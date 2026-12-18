@@ -1,0 +1,31 @@
+# Example shoe ledger. Invented pairs and distances. Copy to the private
+# location and replace with the real rotation:
+#
+#   mkdir -p data/shoes
+#   cp data/fixtures/shoes.sample.yaml data/shoes/pairs.yaml
+#   uv run trinity shoes
+#
+# opening_km is distance already counted (by hand, or from an earlier audit).
+# Runs on or after count_from are added from the activity store. A pair still
+# in use needs count_from. `retired` is the first day the pair is NOT worn, so
+# a swap is written as retired: 2026-06-01 on the old pair and count_from:
+# 2026-06-01 on the new one. A run is fast when its name says threshold, VO2,
+# tempo, anaerobic, sprint, hills, intervals, or a race, or looks like
+# "Run 4x10", or it shares a day with a transition. Everything else is easy.
+schema_version: 1
+
+pairs:
+  - id: example-daily
+    name: Example daily trainer
+    shoe_class: daily
+    role: easy
+    bought: 2026-01-01
+    opening_km: 0
+    count_from: 2026-01-01
+  - id: example-race
+    name: Example race shoe
+    shoe_class: race
+    role: fast
+    bought: 2026-01-01
+    opening_km: 0
+    count_from: 2026-01-01
