@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 
 import yaml
+from pydantic import ValidationError
 
 from trinity.models.common import Sport
 from trinity.models.plan import (
@@ -29,11 +30,13 @@ from trinity.models.plan import (
     PlannedSession,
     PlanWeek,
     TrainingPlan,
+    Waiver,
 )
 from trinity.models.profile import DistanceBucket
+from trinity.planning import done_log
 from trinity.planning.prescription import RATE, content_tss, derive_intensity
 from trinity.planning.spec_lint import lint_spec
-from trinity.planning.validator import Issue
+from trinity.planning.validator import Issue, Severity
 from trinity.planning.workout_builder import session_external_id
 
 INTENSITY = {"easy": IntensityClass.EASY, "moderate": IntensityClass.MODERATE,
@@ -321,6 +324,7 @@ def build_plan(spec: dict) -> TrainingPlan:
         races=races,
         anchors=anchors,
         rest_weekday=meta.get("rest_weekday"),
+        waivers=[Waiver.model_validate(w) for w in meta.get("waivers") or []],
         rationale=meta.get("rationale", "").strip() or None,
     )
     weeks: list[PlanWeek] = []
@@ -350,14 +354,21 @@ def build_plan_from_file(spec_path: Path) -> tuple[TrainingPlan | None, list[Iss
     """Lint a spec file's text, then build its plan.
 
     Returns ``(plan, issues)``. The plan is ``None`` when the lint found errors:
-    a spec whose prose disagrees with its numbers must not produce a plan.
+    a spec whose prose disagrees with its numbers must not produce a plan. What the
+    done log holds is laid over the result.
     """
     raw = spec_path.read_text(encoding="utf-8")
     spec = yaml.safe_load(raw)
     issues = lint_spec(spec, raw)
     if any(i.severity.value == "error" for i in issues):
         return None, issues
-    return build_plan(spec), issues
+    try:
+        plan = build_plan(spec)
+    except ValidationError as exc:
+        bad = [f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()]
+        return None, [*issues, Issue(code="invalid_spec", severity=Severity.ERROR,
+                                     message="; ".join(bad))]
+    return done_log.overlay(plan, spec["meta"]), issues
 
 
 def week_table(plan: TrainingPlan) -> list[str]:

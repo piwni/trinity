@@ -40,6 +40,26 @@ meta:
     race legs directly. Peak weekly volume is pushed toward the 16-17h ceiling
     (W9 ~16.5h) while staying inside the ramp/ACWR guardrails.
 
+  # Guardrail errors accepted on purpose. They stay visible in `trinity validate`
+  # and in the report, with these reasons.
+  waivers:
+    - code: weekly_tss_jump
+      week: 6
+      reason: >
+        First 4 h ride with a 2 h brick run of the IM block. One point over the cap,
+        and week 7 is a lighter week.
+    - code: weekly_tss_jump
+      week: 8
+      reason: >
+        Race-simulation week: a 4 h ride with a 2 h brick run plus a separate long
+        run, placed straight after the lighter week 7. Kept as planned at the time.
+    - code: post_race_too_heavy
+      week: 4
+      reason: >
+        Syców was a B-race off a 5-day mini-taper, so the aerobic rebuild starts on
+        day 3 to protect the 8 weeks left before the A-race. The rule is newer than
+        this plan.
+
 # The A-race becomes the plan's goal_race (drives taper/TSB validation).
 # target_splits + compare_* feed the report's "Target race splits" section.
 races:

@@ -15,6 +15,8 @@
     trinity review-session planned vs done for one day's session (+persist)
     trinity review-week    planned vs done for one week (+persist)
     trinity build-plan     lint a season spec, then build its plan JSON
+    trinity mark-done      record what has been trained so far on a plan
+    trinity rebuild        plan, guardrails, reports and PDFs in one go
     trinity build-report   build the HTML season report for a spec
     trinity build-horizon  build the short "this week to year end" view
     trinity compare-plans  side-by-side view of two plans, week by week
@@ -306,9 +308,8 @@ def durability(
 def aero(
     athlete: str = typer.Option("athlete", help="Athlete id."),
     races: str = typer.Option(
-        "2025-09-07:Malbork IM 2025:no-aero,2026-05-30:Sierakow 70.3:disc,"
-        "2026-06-13:Mietkow 1/4:no-aero,2026-07-12:Sycow 70.3:disc,2026-09-19:Wolsztyn 70.3:disc",
-        help="Comma list of date:label:kit for outdoor race rides."),
+        ..., help="Outdoor race rides as DATE:NAME:KIT, separated by commas, "
+        "e.g. \"2026-05-30:My 70.3:disc,2026-07-12:My quarter:no-aero\"."),
     assumed_power: float = typer.Option(225.0, help="Average power to assume for files with no power."),
 ):
     """Fit effective CdA from outdoor race rides (wind-height + course-bearing corrected).
@@ -332,14 +333,25 @@ def aero(
     )
     from trinity.connectors.intervals import IntervalsClient
 
-    client = IntervalsClient(get_config())
-    rows = []
+    wanted = []
     for spec in races.split(","):
-        day, label, kit = spec.split(":")
-        d = _dt.date.fromisoformat(day)
+        try:
+            day, label, kit = (part.strip() for part in spec.split(":"))
+            wanted.append((day, label, kit, _dt.date.fromisoformat(day)))
+        except ValueError as exc:
+            typer.echo(f"Cannot read race {spec!r}: use DATE:NAME:KIT.", err=True)
+            raise typer.Exit(2) from exc
+    client = IntervalsClient(get_config())
+    if client.offline:
+        typer.echo("aero needs real ride streams: set TRINITY_OFFLINE=false and your "
+                   "intervals.icu key.", err=True)
+        raise typer.Exit(1)
+    rows = []
+    for day, label, kit, d in wanted:
         acts = [a for a in client.list_activities(d, d)
                 if a.get("type") == "Ride" and (a.get("distance") or 0) > 40000]
         if not acts:
+            console.print(f"[yellow]No outdoor ride over 40 km on {day}[/] ({label}): skipped")
             continue
         a = max(acts, key=lambda x: x["distance"])
         det = client.get_activity(a["id"])
@@ -1062,6 +1074,96 @@ def build_plan(spec: Path = typer.Argument(..., help="Season spec (YAML).")):
         typer.echo(line)
 
 
+@app.command(name="mark-done")
+def mark_done(
+    spec: Path = typer.Argument(..., help="Season spec (YAML)."),
+    through: str = typer.Option(..., help="Last day trained (YYYY-MM-DD). Everything up to it is marked done."),
+    note: list[str] = typer.Option(None, help='What was done: "DATE:SPORT:text". Repeat for more.'),
+):
+    """Record progress on a plan in data/plans/<plan_id>-done.yaml.
+
+    The spec stays as planned. Run `trinity rebuild` to see it in the reports.
+    """
+    from trinity.planning import done_log
+    from trinity.planning.season import build_plan_from_file
+
+    last = _date_option(through, "--through")
+    if last > dt.date.today():
+        typer.echo(f"--through {last} is in the future.", err=True)
+        raise typer.Exit(2)
+    plan, issues = build_plan_from_file(_spec_file(spec))
+    if plan is None:
+        for i in issues:
+            typer.echo(f"  {i.severity.value:<7} {i.code}: {i.message}", err=True)
+        raise typer.Exit(1)
+    try:
+        log = done_log.update(plan, through=last,
+                              notes=[done_log.parse_note(n) for n in note or []])
+        out = done_log.save(log)
+    except done_log.DoneLogError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(f"Wrote {out}  (done through {last}, {len(log.notes)} note(s))")
+
+
+@app.command()
+def rebuild(
+    spec: Path = typer.Argument(..., help="Season spec (YAML)."),
+    pdf: bool = typer.Option(True, help="Also render the reports to PDF (needs Chrome)."),
+    set_active: bool = typer.Option(True, help="Record this as the active plan."),
+):
+    """Build a plan, check it, then rebuild its reports and PDFs.
+
+    Stops at the first failure. A plan that fails the lint or the guardrails is
+    not written, so the last good plan and its reports stay in place.
+    """
+    from trinity.planning.season import build_plan_from_file
+    from trinity.reports.horizon import build_horizon as _build_horizon
+    from trinity.reports.pdf import ChromeNotFoundError, render
+    from trinity.reports.season_report import build_report as _build_report
+
+    plan, issues = build_plan_from_file(_spec_file(spec))
+    for i in issues:
+        typer.echo(f"  {i.severity.value:<7} {i.code}: {i.message}")
+    if plan is None:
+        typer.echo("Stopped: the spec has errors. Nothing was written.", err=True)
+        raise typer.Exit(1)
+    rep = validate_with_profile(plan)
+    _print_validation(rep)
+    if not rep.ok:
+        typer.echo("Stopped: fix these errors, or accept them with a reason under meta.waivers "
+                   "in the spec. Nothing was written.", err=True)
+        raise typer.Exit(1)
+    if not profile_path(plan.athlete_id).exists() or load_activities().empty:
+        typer.echo("Stopped: the reports need your history. Run `trinity fetch` and "
+                   "`trinity profile` first.", err=True)
+        raise typer.Exit(1)
+
+    data = plan.model_dump(mode="json")
+    save_json(plan_path(plan.plan_id), data)
+    typer.echo(f"Wrote {plan_path(plan.plan_id)}")
+    if set_active:
+        save_json(active_plan_path(plan.athlete_id), data)
+        typer.echo(f"Active plan: {plan.plan_id}")
+    pages = [_build_report(spec)]
+    typer.echo(f"Wrote {pages[0]}")
+    try:
+        horizon, weeks, _km = _build_horizon(spec)
+        pages.append(horizon)
+        typer.echo(f"Wrote {horizon} ({weeks} weeks)")
+    except ValueError as exc:
+        # A finished season, or one that starts next year, has no short view.
+        typer.echo(f"No short view: {exc}")
+    if not pdf:
+        return
+    for page in pages:
+        try:
+            typer.echo(f"Wrote {render(page)}")
+        except ChromeNotFoundError as exc:
+            typer.echo(f"The HTML reports are ready, but not the PDFs: {exc}", err=True)
+            raise typer.Exit(1) from exc
+
+
 @app.command(name="build-report")
 def build_report(spec: Path = typer.Argument(..., help="Season spec (YAML).")):
     """Build the HTML season report from a spec, its plan, the profile and history."""
@@ -1158,11 +1260,17 @@ def _stamp_inputs(plan: TrainingPlan) -> PlanInputs:
 
 def _print_validation(rep) -> None:
     status = "[bold green]PASS[/]" if rep.ok else "[bold red]FAIL[/]"
-    console.print(f"Validation: {status}  (errors={len(rep.errors)}, warnings={len(rep.warnings)})")
+    accepted = f", accepted={len(rep.waived)}" if rep.waived else ""
+    console.print(f"Validation: {status}  (errors={len(rep.errors)}, "
+                  f"warnings={len(rep.warnings)}{accepted})")
     if rep.projected_race_tsb is not None:
         console.print(f"  projected race-day TSB: {rep.projected_race_tsb}")
     for i in rep.issues:
         c = "red" if i.severity.value == "error" else "yellow"
+        if i.waived_reason:
+            console.print(f"  [cyan]accepted[/] {i.code}: {i.message}\n"
+                          f"           reason: {escape(i.waived_reason)}")
+            continue
         console.print(f"  [{c}]{i.severity.value:7}[/] {i.code}: {i.message}")
 
 

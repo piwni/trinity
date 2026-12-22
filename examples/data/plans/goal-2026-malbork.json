@@ -2,7 +2,7 @@
   "schema_version": 1,
   "athlete_id": "athlete",
   "plan_id": "goal-2026-malbork",
-  "generated_at": "2026-08-31T14:27:19.461088Z",
+  "generated_at": "2026-12-22T08:00:05.199849Z",
   "start_date": "2026-06-22",
   "goal_race": {
     "name": "Malbork Castle Triathlon (Full IM)",
@@ -10,7 +10,40 @@
     "bucket": "full",
     "priority": "A"
   },
+  "races": [
+    {
+      "name": "Syców 1/2 IM",
+      "date": "2026-07-12",
+      "bucket": "1/2",
+      "priority": "B"
+    },
+    {
+      "name": "Malbork Castle Triathlon (Full IM)",
+      "date": "2026-09-06",
+      "bucket": "full",
+      "priority": "A"
+    }
+  ],
+  "anchors": {},
+  "rest_weekday": null,
   "starting_ctl": 69.0,
+  "waivers": [
+    {
+      "code": "weekly_tss_jump",
+      "week": 6,
+      "reason": "First 4 h ride with a 2 h brick run of the IM block. One point over the cap, and week 7 is a lighter week.\n"
+    },
+    {
+      "code": "weekly_tss_jump",
+      "week": 8,
+      "reason": "Race-simulation week: a 4 h ride with a 2 h brick run plus a separate long run, placed straight after the lighter week 7. Kept as planned at the time.\n"
+    },
+    {
+      "code": "post_race_too_heavy",
+      "week": 4,
+      "reason": "Syców was a B-race off a 5-day mini-taper, so the aerobic rebuild starts on day 3 to protect the 8 weeks left before the A-race. The rule is newer than this plan.\n"
+    }
+  ],
   "weeks": [
     {
       "week_index": 1,
@@ -30,6 +63,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Already logged.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-22-bike-Easy_spin_(c"
         },
         {
@@ -44,6 +80,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Already logged.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-23-swim-Swim_(comple"
         },
         {
@@ -58,6 +97,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Already logged.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-23-run-Run_easy_(co"
         },
         {
@@ -72,6 +114,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Already logged.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-24-bike-Z2_ride_(com"
         },
         {
@@ -86,6 +131,9 @@
           "target_type": "open",
           "structure": [],
           "description": "As executed: 4x8' threshold (IF 0.90). Replaced the planned 3rd swim.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-25-run-Threshold_ru"
         },
         {
@@ -100,6 +148,9 @@
           "target_type": "open",
           "structure": [],
           "description": "As executed: 12x25-40s @ ~360-378 W (~130% FTP), sprint/anaerobic-capacity flavor.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-25-bike-Anaerobic_bi"
         },
         {
@@ -114,6 +165,9 @@
           "target_type": "open",
           "structure": [],
           "description": "As scheduled.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-26-bike-Z2_brick_rid"
         },
         {
@@ -128,6 +182,9 @@
           "target_type": "open",
           "structure": [],
           "description": "As scheduled, off the bike.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-26-run-Brick_run_(p"
         },
         {
@@ -142,6 +199,9 @@
           "target_type": "open",
           "structure": [],
           "description": "As scheduled, Saturday AM.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-27-run-Long_run_(pl"
         },
         {
@@ -156,6 +216,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Short aerobic swim, limiter volume.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-27-swim-Swim_easy"
         }
       ],
@@ -179,6 +242,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Drills + 8-12x100 @ CSS+5s. Limiter focus.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-29-swim-Swim_techniq"
         },
         {
@@ -193,6 +259,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Posterior chain + core; injury prevention.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-29-other-Strength_(lo"
         },
         {
@@ -201,12 +270,15 @@
           "name": "Bike key set",
           "category": "WORKOUT",
           "intensity_class": "hard",
-          "planned_tss": 66.0,
+          "planned_tss": 62.5,
           "planned_duration_s": 2700,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "VO2/threshold sharpener: 5x4' @ 110-118% FTP or 3x12' @ 95-100%.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-06-30-bike-Bike_key_set"
         },
         {
@@ -221,6 +293,9 @@
           "target_type": "open",
           "structure": [],
           "description": "As executed: 20x100 on 2:00 avg 1:43/100 (1:37 -> 1:47). CSS re-baselined to 1:45-1:48.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-01-swim-Swim_thresho"
         },
         {
@@ -235,6 +310,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z2 + 6x20s strides.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-01-run-Run_easy_+_s"
         },
         {
@@ -249,6 +327,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Aerobic spin; keep it easy — the quality this week is Tue key + Sat race-sim.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-02-bike-Bike_Z2_endu"
         },
         {
@@ -263,6 +344,9 @@
           "target_type": "open",
           "structure": [],
           "description": "1h Z2 straight off the bike. Strictly easy — protect Saturday's race-sim.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-02-run-Brick_run_Z2"
         },
         {
@@ -277,6 +361,9 @@
           "target_type": "open",
           "structure": [],
           "description": "15x200 on 4:00 @ ~1:50/100 (3:40/200), longer rest each 600m. One block buoy+snorkel, one snorkel-only, last block free full stroke.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-03-swim-Swim_aerobic"
         },
         {
@@ -291,6 +378,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Optional; keep easy.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-03-other-Mobility_/_c"
         },
         {
@@ -299,12 +389,15 @@
           "name": "Half-IM race-sim ride",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 180.8,
+          "planned_tss": 158.4,
           "planned_duration_s": 9300,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "TT bike in aero: 2x30' @ 90-95% FTP (~252-266 W = Syców target power), rest Z2. Fuel 70-90g carbs/h.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-04-bike-Half-IM_race"
         },
         {
@@ -319,6 +412,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Off the bike @ ~4:00/km = Syców target run pace. The key race rehearsal.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-04-run-Half-IM_pace"
         },
         {
@@ -333,6 +429,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Aerobic long run; separate day from the brick. Last 15-20' @ race effort if fresh.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-05-run-Long_run_(Z2"
         }
       ],
@@ -356,6 +455,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Openers, stay sharp.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-06-swim-Swim_easy_+_"
         },
         {
@@ -364,12 +466,15 @@
           "name": "Bike openers",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 70.0,
+          "planned_tss": 49.4,
           "planned_duration_s": 3600,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "3x3' @ race power + 3x30s fast.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-07-bike-Bike_openers"
         },
         {
@@ -384,6 +489,9 @@
           "target_type": "open",
           "structure": [],
           "description": "10' off bike @ ~4:00/km race pace.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-07-run-Brick_run_sh"
         },
         {
@@ -398,6 +506,9 @@
           "target_type": "open",
           "structure": [],
           "description": "6x100 @ race pace, long rests.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-08-swim-Swim_race-pa"
         },
         {
@@ -412,6 +523,9 @@
           "target_type": "open",
           "structure": [],
           "description": "4x20s strides; legs snappy.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-09-run-Run_easy_+_s"
         },
         {
@@ -426,6 +540,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Few 30s efforts, otherwise easy.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-10-bike-Spin_+_opene"
         },
         {
@@ -440,6 +557,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Short, pre-race feel.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-11-swim-Swim_shakeou"
         },
         {
@@ -454,6 +574,9 @@
           "target_type": "open",
           "structure": [],
           "description": "15-20' easy + 3 strides.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-11-run-Shakeout_jog"
         },
         {
@@ -468,6 +591,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Target 4:20. Swim 35-36' / T1 / bike ~2:20 @ 250-265 W / T2 / run ~1:25 @ ~4:00/km.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-12-other-RACE:_Syców_"
         }
       ],
@@ -491,6 +617,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Full recovery day after the race.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-13-other-Off_/_walk_("
         },
         {
@@ -505,6 +634,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Loosen up, technique only; swim feeling strong post-Syców.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-14-swim-Swim_recover"
         },
         {
@@ -519,6 +651,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z1-2 flush.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-15-bike-Easy_spin_(p"
         },
         {
@@ -533,6 +668,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Short, easy.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-15-run-Run_easy_(pl"
         },
         {
@@ -547,6 +685,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Harder gym ~75', but not leg-killer — upper/core + light posterior chain so tempo bike stays clean after.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-16-other-Gym_(planned"
         },
         {
@@ -555,12 +696,15 @@
           "name": "Bike tempo (light)",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 70.0,
+          "planned_tss": 61.3,
           "planned_duration_s": 3600,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "2x15' @ 85-90% FTP; re-engage after gym.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-16-bike-Bike_tempo_("
         },
         {
@@ -575,6 +719,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Back to swim volume; keep the Tue/Fri swim frequency.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-17-swim-Swim_aerobic"
         },
         {
@@ -589,6 +736,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Rebuild aerobic base on TT bike.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-18-bike-Long_ride_(Z"
         },
         {
@@ -603,6 +753,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Short brick off the ride.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-18-run-Brick_run"
         },
         {
@@ -617,6 +770,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Easy aerobic; no intensity.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-19-run-Long_run_(Z2"
         }
       ],
@@ -640,6 +796,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Drills + 8-12x100 aerobic @ CSS+5s. Done Mon.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-20-swim-Swim_techniq"
         },
         {
@@ -654,6 +813,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Posterior chain + core. Done Mon.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-20-other-Strength_(lo"
         },
         {
@@ -662,12 +824,15 @@
           "name": "Bike key set",
           "category": "WORKOUT",
           "intensity_class": "hard",
-          "planned_tss": 86.5,
+          "planned_tss": 102.7,
           "planned_duration_s": 3540,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "VO2/threshold 5x4' @ 110-118% FTP or 3x12' @ 95-100% FTP.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-21-bike-Bike_key_set"
         },
         {
@@ -682,6 +847,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Main set ~2000m @ CSS (target 1:45-1:48/100m).",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-22-swim-Swim_thresho"
         },
         {
@@ -696,6 +864,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z2 aerobic + 6x20s strides. Off-feet recovery from bike key day.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-22-run-Run_easy_+_s"
         },
         {
@@ -710,6 +881,9 @@
           "target_type": "open",
           "structure": [],
           "description": "TT bike in aero. IM-pace work: 3x20' @ 200 W (rest Z2). Fuel 70-90g carbs/h.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-23-bike-Long_ride_(Z"
         },
         {
@@ -724,6 +898,9 @@
           "target_type": "open",
           "structure": [],
           "description": "First 10' @ IM/half race pace off the bike, then Z2.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-23-run-Brick_run_of"
         },
         {
@@ -738,6 +915,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Aerobic long run Fri AM; last 15-20' @ race effort if fresh after Thu brick.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-24-run-Long_run_(Z2"
         },
         {
@@ -752,6 +932,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Continuous + pull/paddles; 2500-3000m steady.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-25-swim-Swim_aerobic"
         },
         {
@@ -766,6 +949,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Optional; keep easy.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-25-other-Mobility_/_c"
         },
         {
@@ -780,6 +966,9 @@
           "target_type": "open",
           "structure": [],
           "description": "3x20' @ ~230 W (sweet spot). Aerobic-power durability.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-26-bike-Bike_tempo/s"
         }
       ],
@@ -792,32 +981,21 @@
       "is_recovery": false,
       "sessions": [
         {
-          "date": "2026-07-27",
+          "date": "2026-07-28",
           "sport": "swim",
           "name": "Swim technique + aerobic",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 35.2,
-          "planned_duration_s": 3963,
+          "planned_tss": 36.4,
+          "planned_duration_s": 4100,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Drills + 8-12x100 aerobic @ CSS+5s. Limiter focus: form under low fatigue.",
-          "external_id": "aithlete-2026-07-27-swim-Swim_techniq"
-        },
-        {
-          "date": "2026-07-27",
-          "sport": "other",
-          "name": "Strength (lower + core)",
-          "category": "WORKOUT",
-          "intensity_class": "easy",
-          "planned_tss": 21.8,
-          "planned_duration_s": 3567,
-          "is_brick": false,
-          "target_type": "open",
-          "structure": [],
-          "description": "Heavy-ish posterior chain + core; injury prevention, not fatigue.",
-          "external_id": "aithlete-2026-07-27-other-Strength_(lo"
+          "description": "Drills + 8-12x100 aerobic @ CSS+5s. Form under low fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-07-28-swim-Swim_techniq"
         },
         {
           "date": "2026-07-28",
@@ -825,13 +1003,33 @@
           "name": "Bike key set",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 74.0,
-          "planned_duration_s": 3804,
+          "planned_tss": 66.2,
+          "planned_duration_s": 2880,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "VO2/threshold 5x4' @ 110-118% FTP or 3x12' @ 95-100% FTP",
+          "description": "VO2 5x4' @ 108-115% FTP (equal rest) OR threshold 3x12' @ 95-100% FTP. Alternate week to week.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-28-bike-Bike_key_set"
+        },
+        {
+          "date": "2026-07-29",
+          "sport": "run",
+          "name": "Run key set",
+          "category": "WORKOUT",
+          "intensity_class": "moderate",
+          "planned_tss": 68.8,
+          "planned_duration_s": 3300,
+          "is_brick": false,
+          "target_type": "open",
+          "structure": [],
+          "description": "Threshold 5x6' @ 98-102% threshold pace off 90s jog.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-07-29-run-Run_key_set"
         },
         {
           "date": "2026-07-29",
@@ -839,27 +1037,16 @@
           "name": "Swim threshold",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 58.1,
-          "planned_duration_s": 4359,
+          "planned_tss": 60.1,
+          "planned_duration_s": 4510,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Main set ~2000m @ CSS (target 1:45-1:48/100m). Build swim-specific fitness.",
+          "description": "Main set ~2000m @ CSS (target 1:45-1:48/100m).",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-29-swim-Swim_thresho"
-        },
-        {
-          "date": "2026-07-29",
-          "sport": "run",
-          "name": "Run easy + strides",
-          "category": "WORKOUT",
-          "intensity_class": "easy",
-          "planned_tss": 54.5,
-          "planned_duration_s": 3567,
-          "is_brick": false,
-          "target_type": "open",
-          "structure": [],
-          "description": "Z2 aerobic + 6x20s strides. Off-feet recovery from bike key day.",
-          "external_id": "aithlete-2026-07-29-run-Run_easy_+_s"
         },
         {
           "date": "2026-07-30",
@@ -867,13 +1054,33 @@
           "name": "Bike tempo/sweet-spot",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 83.2,
-          "planned_duration_s": 4280,
+          "planned_tss": 87.1,
+          "planned_duration_s": 4428,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "2-3x20' @ 88-94% FTP (sweet spot). Aerobic-power durability.",
+          "description": "2-3x20' @ 85-90% FTP (true sweet spot).",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-30-bike-Bike_tempo/s"
+        },
+        {
+          "date": "2026-07-30",
+          "sport": "run",
+          "name": "Run easy (frequency)",
+          "category": "WORKOUT",
+          "intensity_class": "easy",
+          "planned_tss": 43.9,
+          "planned_duration_s": 2870,
+          "is_brick": false,
+          "target_type": "open",
+          "structure": [],
+          "description": "Z2 only. Fourth run: tendon loading + volume, zero intensity.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-07-30-run-Run_easy_(fr"
         },
         {
           "date": "2026-07-31",
@@ -881,32 +1088,38 @@
           "name": "Swim aerobic endurance",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 35.2,
-          "planned_duration_s": 3963,
+          "planned_tss": 36.4,
+          "planned_duration_s": 4100,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Continuous + pull/paddles; 2500-3000m steady. Third swim = the needle-mover.",
+          "description": "Pool: continuous + pull/paddles, 2500-3000m steady.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-07-31-swim-Swim_aerobic"
         },
         {
           "date": "2026-07-31",
           "sport": "other",
-          "name": "Mobility / core",
+          "name": "Strength (lower + core)",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 14.5,
-          "planned_duration_s": 2378,
+          "planned_tss": 22.6,
+          "planned_duration_s": 3690,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Optional; keep easy.",
-          "external_id": "aithlete-2026-07-31-other-Mobility_/_c"
+          "description": "Posterior chain + calf/Achilles loading + core. Injury prevention, not fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-07-31-other-Strength_(lo"
         },
         {
           "date": "2026-08-01",
           "sport": "bike",
-          "name": "Long ride (Z2) + brick",
+          "name": "Long ride + IM blocks",
           "category": "WORKOUT",
           "intensity_class": "easy",
           "planned_tss": 184.0,
@@ -914,8 +1127,11 @@
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "On the TT bike in aero. IM-pace work: 4x30' @ 200 W (rest of ride steady Z2). Hold race position; fuel 70-90g carbs/h. Convert the new disc/aero setup into free IM speed.",
-          "external_id": "aithlete-2026-08-01-bike-Long_ride_(Z"
+          "description": "TT bike in aero. IM-pace work: 4x30' @ 200 W (rest of ride steady Z2). Fuel 70-90 g/h: one concentrated 1:0.8 glucose:fructose bottle (or hydrogel) plus separate water bottles, so carbohydrate and fluid are set independently; gels on the bike top-up only (gels on the run are fine). Log g/h, ml/h and a 1-5 GI score.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-08-01-bike-Long_ride_+_"
         },
         {
           "date": "2026-08-01",
@@ -923,12 +1139,15 @@
           "name": "Brick run off bike",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 110.0,
+          "planned_tss": 114.3,
           "planned_duration_s": 7200,
           "is_brick": true,
           "target_type": "open",
           "structure": [],
-          "description": "IM-pace brick run off the long ride: rehearse race legs, pacing and fuel.",
+          "description": "First 10' at race pace off the bike, then Z2.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-01-run-Brick_run_of"
         }
       ],
@@ -952,6 +1171,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Drills + 6x50 fast; form + a little snap.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-03-swim-Swim_techniq"
         },
         {
@@ -960,12 +1182,15 @@
           "name": "Bike sharpener (short)",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 64.2,
+          "planned_tss": 58.0,
           "planned_duration_s": 3300,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "3x8' @ 90-95% FTP (~250 W). Hold sharpness on low volume.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-04-bike-Bike_sharpen"
         },
         {
@@ -980,6 +1205,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Steady; keep frequency.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-05-swim-Swim_aerobic"
         },
         {
@@ -994,6 +1222,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z2 + 6x20s strides.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-05-run-Run_easy_+_s"
         },
         {
@@ -1008,6 +1239,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z1-2 flush; legs open.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-06-bike-Easy_spin"
         },
         {
@@ -1022,6 +1256,9 @@
           "target_type": "open",
           "structure": [],
           "description": "8x100 @ CSS, long rests; keep race feel.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-07-swim-Swim_race-pa"
         },
         {
@@ -1036,6 +1273,9 @@
           "target_type": "open",
           "structure": [],
           "description": "2x20' @ 200 W inside a Z2 ride; race position + fuel.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-08-bike-IM-pace_ride"
         },
         {
@@ -1050,6 +1290,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Short brick @ IM pace off the ride.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-08-run-Brick_run_(s"
         },
         {
@@ -1064,6 +1307,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Cut volume; stay aerobic.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-09-run-Long_run_(re"
         }
       ],
@@ -1087,6 +1333,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Drills + 8-12x100 aerobic @ CSS+5s. Limiter focus: form under low fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-10-swim-Swim_techniq"
         },
         {
@@ -1101,6 +1350,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Heavy-ish posterior chain + core; injury prevention, not fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-10-other-Strength_(lo"
         },
         {
@@ -1108,13 +1360,16 @@
           "sport": "bike",
           "name": "Bike key set",
           "category": "WORKOUT",
-          "intensity_class": "moderate",
-          "planned_tss": 89.8,
+          "intensity_class": "hard",
+          "planned_tss": 116.5,
           "planned_duration_s": 4620,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "VO2/threshold 5x4' @ 110-118% FTP or 3x12' @ 95-100% FTP.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-11-bike-Bike_key_set"
         },
         {
@@ -1129,6 +1384,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Main set ~2000m @ CSS (target 1:45-1:48/100m). Build swim-specific fitness.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-12-swim-Swim_thresho"
         },
         {
@@ -1143,6 +1401,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z2 aerobic + 6x20s strides. Off-feet recovery from bike key day.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-12-run-Run_easy_+_s"
         },
         {
@@ -1157,6 +1418,9 @@
           "target_type": "open",
           "structure": [],
           "description": "TT bike in aero. IM-pace work: 6x30' @ 200 W (rest Z2). Fuel 70-90g carbs/h.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-13-bike-Long_ride_(Z"
         },
         {
@@ -1171,6 +1435,9 @@
           "target_type": "open",
           "structure": [],
           "description": "IM-pace brick run off the long ride: rehearse race legs, pacing and fuel.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-13-run-Brick_run_of"
         },
         {
@@ -1185,6 +1452,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Aerobic long run Fri AM; last 15-20' @ race effort if fresh after Thu brick.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-14-run-Long_run_(Z2"
         },
         {
@@ -1199,6 +1469,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Continuous + pull/paddles; 2500-3000m steady. Third swim = the needle-mover.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-15-swim-Swim_aerobic"
         },
         {
@@ -1207,12 +1480,15 @@
           "name": "Bike tempo/sweet-spot",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 103.8,
+          "planned_tss": 105.0,
           "planned_duration_s": 5340,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
           "description": "2-3x20' @ 88-94% FTP (sweet spot). Aerobic-power durability.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-15-bike-Bike_tempo/s"
         },
         {
@@ -1227,6 +1503,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Optional; keep easy.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-16-other-Mobility_/_c"
         }
       ],
@@ -1239,32 +1518,21 @@
       "is_recovery": false,
       "sessions": [
         {
-          "date": "2026-08-17",
+          "date": "2026-08-18",
           "sport": "swim",
           "name": "Swim technique + aerobic",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 38.2,
-          "planned_duration_s": 4296,
+          "planned_tss": 40.6,
+          "planned_duration_s": 4565,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Drills + 8-12x100 aerobic @ CSS+5s. Limiter focus: form under low fatigue.",
-          "external_id": "aithlete-2026-08-17-swim-Swim_techniq"
-        },
-        {
-          "date": "2026-08-17",
-          "sport": "other",
-          "name": "Strength (lower + core)",
-          "category": "WORKOUT",
-          "intensity_class": "easy",
-          "planned_tss": 23.6,
-          "planned_duration_s": 3867,
-          "is_brick": false,
-          "target_type": "open",
-          "structure": [],
-          "description": "Heavy-ish posterior chain + core; injury prevention, not fatigue.",
-          "external_id": "aithlete-2026-08-17-other-Strength_(lo"
+          "description": "Drills + 8-12x100 aerobic @ CSS+5s. Form under low fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-08-18-swim-Swim_techniq"
         },
         {
           "date": "2026-08-18",
@@ -1272,13 +1540,33 @@
           "name": "Bike key set",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 95.2,
-          "planned_duration_s": 4898,
+          "planned_tss": 73.1,
+          "planned_duration_s": 3420,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "VO2/threshold 5x4' @ 110-118% FTP or 3x12' @ 95-100% FTP",
+          "description": "VO2 5x4' @ 108-115% FTP (equal rest) OR threshold 3x12' @ 95-100% FTP. Alternate week to week.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-18-bike-Bike_key_set"
+        },
+        {
+          "date": "2026-08-19",
+          "sport": "run",
+          "name": "Run key set",
+          "category": "WORKOUT",
+          "intensity_class": "moderate",
+          "planned_tss": 68.8,
+          "planned_duration_s": 3300,
+          "is_brick": false,
+          "target_type": "open",
+          "structure": [],
+          "description": "Threshold 5x6' @ 98-102% threshold pace off 90s jog.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-08-19-run-Run_key_set"
         },
         {
           "date": "2026-08-19",
@@ -1286,27 +1574,16 @@
           "name": "Swim threshold",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 63.0,
-          "planned_duration_s": 4726,
+          "planned_tss": 67.0,
+          "planned_duration_s": 5021,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Main set ~2000m @ CSS (target 1:45-1:48/100m). Build swim-specific fitness.",
+          "description": "Main set ~2000m @ CSS (target 1:45-1:48/100m).",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-19-swim-Swim_thresho"
-        },
-        {
-          "date": "2026-08-19",
-          "sport": "run",
-          "name": "Run easy + strides",
-          "category": "WORKOUT",
-          "intensity_class": "easy",
-          "planned_tss": 59.1,
-          "planned_duration_s": 3867,
-          "is_brick": false,
-          "target_type": "open",
-          "structure": [],
-          "description": "Z2 aerobic + 6x20s strides. Off-feet recovery from bike key day.",
-          "external_id": "aithlete-2026-08-19-run-Run_easy_+_s"
         },
         {
           "date": "2026-08-20",
@@ -1314,13 +1591,33 @@
           "name": "Bike tempo/sweet-spot",
           "category": "WORKOUT",
           "intensity_class": "moderate",
-          "planned_tss": 110.3,
-          "planned_duration_s": 5671,
+          "planned_tss": 107.6,
+          "planned_duration_s": 6026,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "2-3x20' @ 88-94% FTP (sweet spot). Aerobic-power durability.",
+          "description": "2-3x20' @ 85-90% FTP (true sweet spot).",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-20-bike-Bike_tempo/s"
+        },
+        {
+          "date": "2026-08-20",
+          "sport": "run",
+          "name": "Run easy (frequency)",
+          "category": "WORKOUT",
+          "intensity_class": "easy",
+          "planned_tss": 48.8,
+          "planned_duration_s": 3195,
+          "is_brick": false,
+          "target_type": "open",
+          "structure": [],
+          "description": "Z2 only. Fourth run: tendon loading + volume, zero intensity.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-08-20-run-Run_easy_(fr"
         },
         {
           "date": "2026-08-21",
@@ -1328,32 +1625,38 @@
           "name": "Swim aerobic endurance",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 38.2,
-          "planned_duration_s": 4296,
+          "planned_tss": 40.6,
+          "planned_duration_s": 4565,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Continuous + pull/paddles; 2500-3000m steady. Third swim = the needle-mover.",
+          "description": "Pool: continuous + pull/paddles, 2500-3000m steady.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-21-swim-Swim_aerobic"
         },
         {
           "date": "2026-08-21",
           "sport": "other",
-          "name": "Mobility / core",
+          "name": "Strength (lower + core)",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 15.8,
-          "planned_duration_s": 2578,
+          "planned_tss": 25.1,
+          "planned_duration_s": 4108,
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "Optional; keep easy.",
-          "external_id": "aithlete-2026-08-21-other-Mobility_/_c"
+          "description": "Posterior chain + calf/Achilles loading + core. Injury prevention, not fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-08-21-other-Strength_(lo"
         },
         {
           "date": "2026-08-22",
           "sport": "bike",
-          "name": "Long ride (Z2) + brick",
+          "name": "Long ride + IM blocks",
           "category": "WORKOUT",
           "intensity_class": "easy",
           "planned_tss": 207.0,
@@ -1361,8 +1664,11 @@
           "is_brick": false,
           "target_type": "open",
           "structure": [],
-          "description": "On the TT bike in aero. IM-pace work: 3x40' @ 200 W (rest of ride steady Z2). Hold race position; fuel 70-90g carbs/h. Convert the new disc/aero setup into free IM speed.",
-          "external_id": "aithlete-2026-08-22-bike-Long_ride_(Z"
+          "description": "TT bike in aero. IM-pace work: 3x40' @ 200 W (rest of ride steady Z2). Fuel 70-90 g/h: one concentrated 1:0.8 glucose:fructose bottle (or hydrogel) plus separate water bottles, so carbohydrate and fluid are set independently; gels on the bike top-up only (gels on the run are fine). Log g/h, ml/h and a 1-5 GI score.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
+          "external_id": "aithlete-2026-08-22-bike-Long_ride_+_"
         },
         {
           "date": "2026-08-22",
@@ -1370,12 +1676,15 @@
           "name": "Brick run off bike",
           "category": "WORKOUT",
           "intensity_class": "easy",
-          "planned_tss": 110.0,
+          "planned_tss": 114.3,
           "planned_duration_s": 7200,
           "is_brick": true,
           "target_type": "open",
           "structure": [],
-          "description": "IM-pace brick run off the long ride: rehearse race legs, pacing and fuel.",
+          "description": "First 10' at race pace off the bike, then Z2.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-22-run-Brick_run_of"
         }
       ],
@@ -1399,6 +1708,9 @@
           "target_type": "open",
           "structure": [],
           "description": "2000m easy. Done Mon.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-24-swim-Swim_aerobic"
         },
         {
@@ -1413,6 +1725,9 @@
           "target_type": "open",
           "structure": [],
           "description": "75' outdoor; NP 165 W. Done Tue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-25-bike-Bike_race-po"
         },
         {
@@ -1427,6 +1742,9 @@
           "target_type": "open",
           "structure": [],
           "description": "2000m IM-pace feel. Done Wed.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-26-swim-Swim_race-pa"
         },
         {
@@ -1441,6 +1759,9 @@
           "target_type": "open",
           "structure": [],
           "description": "9.4 km easy. Done Wed.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-26-run-Run_easy_+_s"
         },
         {
@@ -1455,6 +1776,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Hills around Mieroszów. Done Thu.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-27-bike-Bike_tempo_("
         },
         {
@@ -1469,6 +1793,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Easy hike, HR ~75. Extra volume, not a key session.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-27-other-Hike_(comple"
         },
         {
@@ -1483,6 +1810,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Fri PM. 2:30 / 102 km, NP 162 W. Fuel + position dress-rehearsal.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-28-bike-Last_long_ri"
         },
         {
@@ -1497,6 +1827,9 @@
           "target_type": "open",
           "structure": [],
           "description": "5 km off the bike ~4:14/km. Done Fri PM.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-28-run-Brick_run_of"
         },
         {
@@ -1511,6 +1844,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Sat AM. 16.1 km; last longer run.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-29-run-Long_run_(re"
         },
         {
@@ -1525,6 +1861,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Sun. 1600m open water, easy. Moved from Fri.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-08-30-swim-OW_swim_(com"
         }
       ],
@@ -1548,6 +1887,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Short, keep feel. No fatigue.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-01-swim-Swim_easy_(l"
         },
         {
@@ -1562,6 +1904,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Z1-2 legs open. Race-power openers stay Friday.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-01-bike-Easy_spin"
         },
         {
@@ -1576,6 +1921,9 @@
           "target_type": "open",
           "structure": [],
           "description": "4x20s strides.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-02-run-Run_easy_+_s"
         },
         {
@@ -1590,6 +1938,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Feel for the water.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-03-swim-Swim_shakeou"
         },
         {
@@ -1604,6 +1955,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Legs open.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-03-bike-Spin"
         },
         {
@@ -1618,6 +1972,9 @@
           "target_type": "open",
           "structure": [],
           "description": "A few race-power touches @ ~200 W + 3x30s.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-04-bike-Pre-race_ope"
         },
         {
@@ -1632,6 +1989,9 @@
           "target_type": "open",
           "structure": [],
           "description": "10-15' + strides.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-04-run-Shakeout"
         },
         {
@@ -1646,6 +2006,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Pre-race; very short.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-05-swim-Swim_shakeou"
         },
         {
@@ -1660,6 +2023,9 @@
           "target_type": "open",
           "structure": [],
           "description": "Target 9:30 (stretch 9:20). Swim 75' / bike ~5:00-5:10 @ ~200 W NP (disc/aero) / run ~3:05-3:15.",
+          "flags": [],
+          "done": false,
+          "done_note": null,
           "external_id": "aithlete-2026-09-06-other-RACE:_Malbor"
         }
       ],

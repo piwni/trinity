@@ -22,6 +22,14 @@ meta:
   run_threshold_s_per_km: 215   # PLANNING 3:35/km until the spring 2027 10 km test (stretch 212)
   rest_weekday: 0               # Monday is a rest day; the validator enforces it
   title: "Trinity 2028-b -- volume remodel from 5 Oct 2026"
+  # Guardrail errors accepted on purpose. They stay visible in `trinity validate`
+  # and in the report, with these reasons.
+  waivers:
+    - code: weekly_tss_jump
+      week: 5
+      reason: >
+        The volume remodel starts here: one step up from the first week back after
+        the Wolsztyn race, then week 6 holds the same load.
   volume_ceiling_hours:
     to_first_race: 12
     after_first_race: 17

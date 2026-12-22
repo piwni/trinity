@@ -93,6 +93,10 @@ class PlannedSession(BaseModel):
     # Documented exceptions to plan-wide rules, e.g. "monday-exception: already
     # executed". The validator refuses a rule break unless it is flagged here.
     flags: list[str] = Field(default_factory=list)
+    # From the done log, laid over the plan by build-plan. The note is kept apart
+    # from the description, which is parsed for prescribed work.
+    done: bool = False
+    done_note: str | None = None
     # Stable idempotency key for intervals.icu upsert.
     external_id: str | None = None
 
@@ -141,6 +145,23 @@ class GoalRace(BaseModel):
     priority: str = "A"  # A | B | C
 
 
+class Waiver(BaseModel):
+    """A guardrail error the athlete has accepted, and why.
+
+    ``week`` limits it to one plan week, or a list of them. Without it the waiver
+    covers the code in every week.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    code: str
+    week: int | list[int] | None = None
+    reason: str = Field(min_length=10)
+
+    @property
+    def weeks(self) -> list[int] | None:
+        return [self.week] if isinstance(self.week, int) else self.week
+
+
 class PlanInputs(BaseModel):
     """Provenance of a plan so it is explainable even if not reproducible."""
 
@@ -172,6 +193,8 @@ class TrainingPlan(BaseModel):
     # session on that day unless the session carries a documented exception flag.
     rest_weekday: int | None = None
     starting_ctl: float | None = None
+    # Accepted guardrail errors, from the spec's meta.waivers.
+    waivers: list[Waiver] = Field(default_factory=list)
     weeks: list[PlanWeek] = Field(default_factory=list)
     inputs: PlanInputs = Field(default_factory=PlanInputs)
     rationale: str | None = None

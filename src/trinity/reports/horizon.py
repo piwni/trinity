@@ -21,7 +21,8 @@ from pathlib import Path
 
 import yaml
 
-from trinity.reports.season_report import hms, sport_icon
+from trinity.planning import done_log
+from trinity.reports.season_report import hms, is_done, prescription, sport_icon
 from trinity.storage.paths import plan_path, reports_dir
 
 EASY_MIN_PER_KM = 4 + 55 / 60  # recent easy pace
@@ -113,7 +114,7 @@ def build_horizon(spec_path: Path, *, start: dt.date | None = None, end: dt.date
     Every plan week with a day inside ``start..end`` is included, so a week that
     straddles the end date is shown whole. ``start`` defaults to this week's
     Monday and ``end`` to 31 December of the start year. Sessions up to the
-    spec's ``meta.done_through`` are marked done. ``label`` heads the page
+    done log's date (or the spec's ``meta.done_through``) are marked done. ``label`` heads the page
     (default: the plan id) and ``note`` is appended to the method note.
 
     Returns ``(path, weeks, run_km)``.
@@ -127,8 +128,7 @@ def build_horizon(spec_path: Path, *, start: dt.date | None = None, end: dt.date
         start = today - dt.timedelta(days=today.weekday())
     end = end or dt.date(start.year, 12, 31)
     label = label or meta["plan_id"]
-    done_through = (dt.date.fromisoformat(str(meta["done_through"]))
-                    if meta.get("done_through") else None)
+    done_through = done_log.done_through(meta["plan_id"], meta)
     out_html = out_html or reports_dir() / f"{meta['plan_id']}-to-year-end.html"
 
     weeks = []
@@ -222,11 +222,11 @@ def build_horizon(spec_path: Path, *, start: dt.date | None = None, end: dt.date
                        else f"<span class='tag t-{esc(s['intensity_class'])}'>{esc(s['intensity_class'])}</span>")
                 brk = " <span class='tag t-moderate'>brick</span>" if s.get("is_brick") else ""
                 done = (" <span class='tag t-done'>done</span>"
-                        if done_through and day <= done_through else "")
+                        if is_done(s, done_through) else "")
                 A(f"<tr><td class='day mono'>{esc(dn)}</td>"
                   f"<td>{sport_icon(s)}{esc(s['name'])}{brk}{done}</td>"
                   f"<td>{tag}</td><td class='r mono'>{hms(s['planned_duration_s'])}</td>"
-                  f"<td class='small'>{esc(s.get('description') or '')}</td></tr>")
+                  f"<td class='small'>{prescription(s)}</td></tr>")
         A("</table>")
         bits = [
             f"<b>{fmt_h(sm['total_s'])}</b> total",
