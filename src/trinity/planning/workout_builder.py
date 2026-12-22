@@ -36,10 +36,9 @@ from trinity.models.plan import (
     WorkoutStep,
 )
 
-# Prefix of every calendar event's external_id. It still carries the project's
-# former name on purpose: intervals.icu upserts by external_id, so changing it
-# would duplicate every event already pushed instead of updating it.
-EXTERNAL_ID_PREFIX = "aithlete"
+# Prefix of every calendar event's external_id. intervals.icu upserts by
+# external_id, so changing it duplicates every upcoming event already pushed.
+EXTERNAL_ID_PREFIX = "trinity"
 
 SPORT_TO_TYPE = {Sport.SWIM: "Swim", Sport.BIKE: "Ride", Sport.RUN: "Run", Sport.OTHER: "Workout"}
 _DEFAULT_TIME = {Sport.SWIM: dt.time(7, 0), Sport.BIKE: dt.time(9, 0),

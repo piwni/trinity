@@ -67,7 +67,7 @@ def test_push_writes_the_event_with_its_targets(tmp_data_dir):
     res = _run(tmp_data_dir, _session(), "--time", "06:30")
     assert res.exit_code == 0, res.output
     [event] = _events()
-    assert event["external_id"] == "aithlete-2026-06-16-bike-VO2_5x4"
+    assert event["external_id"] == "trinity-2026-06-16-bike-VO2_5x4"
     assert event["start_date_local"] == "2026-06-16T06:30:00"
     assert event["moving_time"] == 900 + 5 * 480
     assert "Warmup\n- 15m 120-160w" in event["description"]
@@ -125,18 +125,18 @@ def test_a_changed_session_replaces_the_planned_one_and_keeps_its_time(tmp_data_
     assert "replaces: Bike key set" in res.output
     [event] = _events()
     assert event["name"] == "VO2 5x4"
-    assert event["external_id"] == "aithlete-2026-06-16-bike-Bike_key_set"
+    assert event["external_id"] == "trinity-2026-06-16-bike-Bike_key_set"
     assert event["start_date_local"].endswith("07:15:00")
 
 
 def test_two_candidates_need_an_explicit_id(tmp_data_dir):
     for name in ("Bike one", "Bike two"):
         assert _run(tmp_data_dir, _session(
-            name=name, external_id=f"aithlete-{name[-3:]}")).exit_code == 0
+            name=name, external_id=f"trinity-{name[-3:]}")).exit_code == 0
     res = _run(tmp_data_dir, _session())
     assert res.exit_code == 1 and "external_id" in res.output
     assert len(_events()) == 2
-    assert _run(tmp_data_dir, _session(external_id="aithlete-two")).exit_code == 0
+    assert _run(tmp_data_dir, _session(external_id="trinity-two")).exit_code == 0
     assert len(_events()) == 2
 
 
