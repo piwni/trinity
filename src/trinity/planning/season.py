@@ -163,7 +163,8 @@ def build_microcycle(monday: dt.date, *, target_h: float, key: IntensityClass,
                      no_vo2: bool = False, ow_swim: bool = False,
                      fuel_g_per_h: str = "70-90", long_run_finish: str | None = None,
                      brick_pace: str | None = None, bike_tempo_easy: bool = False,
-                     easy_days: int = 0, run_easy: str | None = None) -> list[PlannedSession]:
+                     easy_days: int = 0, run_easy: str | None = None,
+                     strength_day: int = 4) -> list[PlannedSession]:
     """Build week (Mon-Sun). Fixed long ride/brick/long run/key sets anchor the
     week; support sessions scale so weekly hours land near target_h.
 
@@ -176,6 +177,7 @@ def build_microcycle(monday: dt.date, *, target_h: float, key: IntensityClass,
     overrides it outright (test weeks); ``easy_days`` makes the first N days
     post-race easy at half duration, AFTER scaling, so the week simply comes out
     lighter rather than the rest of it being inflated to compensate.
+    ``strength_day`` is the weekday offset of the strength session (Friday by default).
     Nothing athlete-specific is hardcoded: every pace and watt comes from the spec.
     """
     def S(off, sport, name, inten, mins, **kw):
@@ -255,7 +257,7 @@ def build_microcycle(monday: dt.date, *, target_h: float, key: IntensityClass,
            desc=run_easy or "Z2 only. Fourth run: tendon loading + volume, zero intensity."),
          False),
         (S(4, Sport.SWIM, "Swim aerobic endurance", E, 50, desc=swim_third), False),
-        (S(4, Sport.OTHER, "Strength (lower + core)", E, 45,
+        (S(strength_day, Sport.OTHER, "Strength (lower + core)", E, 45,
            desc="Posterior chain + calf/Achilles loading + core. Injury prevention, "
                 "not fatigue."), False),
         (S(5, Sport.BIKE, long_ride_name, E, long_ride_h * 60, desc=long_ride_desc), True),

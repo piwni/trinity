@@ -47,6 +47,21 @@ def test_build_plan_uses_latest_a_race_as_goal():
     assert plan.goal_race.date.isoformat() == "2028-06-04"
 
 
+def _strength_weekday(**kw):
+    sessions = build_microcycle(
+        dt.date(2026, 9, 28), target_h=12.0, key=IntensityClass.MODERATE,
+        long_ride_h=3.0, long_run_h=1.5, anchors={}, **kw)
+    return [s.date.weekday() for s in sessions if "Strength" in s.name]
+
+
+def test_strength_defaults_to_friday():
+    assert _strength_weekday() == [4]
+
+
+def test_strength_day_can_move_to_thursday():
+    assert _strength_weekday(strength_day=3) == [3]
+
+
 def test_flat_strides_land_on_thursday_easy_run():
     """The strides note describes Thursday. It must not be pasted onto the key run."""
     sessions = build_microcycle(
