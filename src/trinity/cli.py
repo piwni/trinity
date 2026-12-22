@@ -308,7 +308,7 @@ def durability(
 def aero(
     athlete: str = typer.Option("athlete", help="Athlete id."),
     races: str = typer.Option(
-        ..., help="Outdoor race rides as DATE:LABEL:KIT, separated by commas, "
+        ..., help="Outdoor race rides as DATE:NAME:KIT, separated by commas, "
         "e.g. \"2026-05-30:My 70.3:disc,2026-07-12:My quarter:no-aero\"."),
     assumed_power: float = typer.Option(225.0, help="Average power to assume for files with no power."),
 ):
@@ -339,7 +339,7 @@ def aero(
             day, label, kit = (part.strip() for part in spec.split(":"))
             wanted.append((day, label, kit, _dt.date.fromisoformat(day)))
         except ValueError as exc:
-            typer.echo(f"Cannot read race {spec!r}: use DATE:LABEL:KIT.", err=True)
+            typer.echo(f"Cannot read race {spec!r}: use DATE:NAME:KIT.", err=True)
             raise typer.Exit(2) from exc
     client = IntervalsClient(get_config())
     if client.offline:
