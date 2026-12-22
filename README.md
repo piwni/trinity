@@ -114,6 +114,7 @@ cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 | `trinity build-plan SPEC.yaml` | Lint a season spec, then build its plan JSON. |
 | `trinity build-report SPEC.yaml` | Build the HTML season report from the spec, plan, profile and history. |
 | `trinity build-horizon SPEC.yaml` | Short view of a plan, by default this week to the year's end. |
+| `trinity compare-plans A.yaml B.yaml` | Side-by-side view of two built plans: weekly totals, then every week that differs. |
 | `trinity render-pdf FILE` | Render a markdown note or an HTML report to a print-ready PDF (needs Chrome or Chromium). |
 
 Run `uv run trinity <command> --help` for options.

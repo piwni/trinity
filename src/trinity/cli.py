@@ -14,6 +14,7 @@
     trinity build-plan     lint a season spec, then build its plan JSON
     trinity build-report   build the HTML season report for a spec
     trinity build-horizon  build the short "this week to year end" view
+    trinity compare-plans  side-by-side view of two plans, week by week
     trinity render-pdf     render a markdown note or HTML report to PDF
 """
 
@@ -823,6 +824,32 @@ def build_horizon(
         raise typer.Exit(1) from exc
     typer.echo(f"Wrote {out} ({weeks} weeks, {run_km:.0f} km run)")
 
+
+@app.command(name="compare-plans")
+def compare_plans(
+    spec_a: Path = typer.Argument(..., help="First season spec (YAML), shown on the left."),
+    spec_b: Path = typer.Argument(..., help="Second season spec (YAML), shown on the right."),
+    start: str = typer.Option(None, help="First day to show (YYYY-MM-DD). Default: this week's Monday."),
+    end: str = typer.Option(None, help="Last day to show (YYYY-MM-DD). Default: the last week that differs."),
+    label_a: str = typer.Option(None, help="Heading for the first plan. Default: its plan id."),
+    label_b: str = typer.Option(None, help="Heading for the second plan. Default: its plan id."),
+    note: str = typer.Option("", help="A sentence shown under the title."),
+):
+    """Build a side-by-side view of two plans: weekly totals, then each week that differs."""
+    from trinity.reports.compare import build_comparison
+
+    first = _date_option(start, "--start")
+    if first is None:
+        today = dt.date.today()
+        first = today - dt.timedelta(days=today.weekday())
+    try:
+        out, weeks, changed = build_comparison(
+            _spec_file(spec_a), _spec_file(spec_b), start=first, end=_date_option(end, "--end"),
+            label_a=label_a, label_b=label_b, note=note)
+    except ValueError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"Wrote {out} ({weeks} weeks, {changed} different)")
 
 
 @app.command(name="render-pdf")
