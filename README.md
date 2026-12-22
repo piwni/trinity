@@ -296,9 +296,7 @@ Early v1: single athlete, runs locally, offline-capable, pushes to intervals.icu
 
 ## Formerly Aithlete
 
-Trinity was called Aithlete until November 2026. Calendar events keep the
-`aithlete-` prefix in their `external_id` so that events already pushed to
-intervals.icu are updated in place rather than duplicated.
+Trinity was called Aithlete until November 2026.
 
 ## Contributing
 

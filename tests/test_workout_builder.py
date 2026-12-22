@@ -79,7 +79,7 @@ def test_event_has_stable_external_id_and_type():
     s = PlannedSession(date=dt.date(2026, 6, 22), sport=Sport.RUN, name="Easy run",
                        planned_tss=40, planned_duration_s=3000)
     ev = session_to_event(s, athlete_id="athlete")
-    assert ev["external_id"] == "aithlete-athlete-2026-06-22-run"
+    assert ev["external_id"] == "trinity-athlete-2026-06-22-run"
     assert ev["type"] == "Run"
     assert ev["category"] == "WORKOUT"
 
