@@ -1,0 +1,5 @@
+# Cloudflare Pages project for https://coachtrinity.com
+# Deploy from this folder:  npx wrangler pages deploy
+name = "coachtrinity"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"

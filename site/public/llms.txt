@@ -1,0 +1,23 @@
+# Trinity
+
+> Trinity is a free, open-source AI triathlon coach. Three AI agents (a coach, a doctor and a dietician) plan and adjust a periodized triathlon season from the athlete's training, health and nutrition data. Python computes every number, and a deterministic validator checks every plan before it is pushed to the athlete's calendar.
+
+Key facts:
+
+- License: MIT. Current version: 0.1.0, released 2026-12-22.
+- The split: Python does the math, the agents do the judgment, and JSON is the only contract between them. No agent computes a number that ends up in a plan or a verdict.
+- Guardrails: a plan validator (CTL ramp caps, weekly TSS increase, recovery-week cadence, projected ACWR, taper length, race-day TSB) and a daily readiness check (HRV against a 60-day baseline, resting heart rate, sleep debt, ACWR, training monotony, illness). A plan with errors is not pushed, and a red readiness day blocks moderate and hard sessions. Either gate can be overruled only with a written, recorded reason.
+- Data sources: intervals.icu for activities, training load and wellness; Fitatu CSV exports for the food log; hand-entered lab results; USDA FoodData Central for reference nutrient data. Workouts reach a Garmin watch through intervals.icu's Garmin Connect sync.
+- The agents run in Claude Code (`claude --agent coach`); Cursor reads the same skills. Every job also runs by hand as a `trinity` command.
+- It runs offline on a synthetic athlete with no account or API key.
+- Limits in 0.1.0: one athlete per data folder, runs locally, Fitatu is the only food-log importer, Open Wearables (Oura, Whoop) recovery data is not connected yet.
+- Trinity is not medical advice. The doctor and dietician are AI agents, not clinicians.
+
+## Links
+
+- [Source code on GitHub](https://github.com/piwni/trinity): README, install, commands
+- [Runbook](https://github.com/piwni/trinity/blob/main/docs/RUNBOOK.md): every job as a sentence to ask the coach and as commands to run by hand
+- [Examples](https://github.com/piwni/trinity/tree/main/examples): real season specs with their plans and reports
+- [Rulebooks and cited notes](https://github.com/piwni/trinity/tree/main/src/trinity/knowledge): training, readiness, nutrition and health rules in YAML
+- [Release notes for 0.1.0](https://github.com/piwni/trinity/releases/tag/v0.1.0)
+- [Disclaimer](https://github.com/piwni/trinity/blob/main/DISCLAIMER.md)

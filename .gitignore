@@ -35,3 +35,6 @@ htmlcov/
 
 # Vendored Open Wearables (added as submodule later)
 /third_party/open-wearables/
+
+# Cloudflare wrangler cache (landing page in site/)
+.wrangler/
