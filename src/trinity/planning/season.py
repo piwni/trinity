@@ -34,7 +34,7 @@ from trinity.models.profile import DistanceBucket
 from trinity.planning.prescription import RATE, content_tss, derive_intensity
 from trinity.planning.spec_lint import lint_spec
 from trinity.planning.validator import Issue
-from trinity.planning.workout_builder import EXTERNAL_ID_PREFIX
+from trinity.planning.workout_builder import session_external_id
 
 INTENSITY = {"easy": IntensityClass.EASY, "moderate": IntensityClass.MODERATE,
              "hard": IntensityClass.HARD}
@@ -62,8 +62,7 @@ def mk_session(day: dt.date, *, sport: Sport, name: str, intensity: IntensityCla
         date=day, sport=sport, name=name, intensity_class=intensity,
         planned_tss=tss, planned_duration_s=dur, is_brick=brick,
         category=category, description=desc or None, flags=list(flags or []),
-        external_id=(f"{EXTERNAL_ID_PREFIX}-{day.isoformat()}-{sport.value}-"
-                     f"{name[:12].replace(' ', '_')}"),
+        external_id=session_external_id(day, sport, name),
     )
 
 

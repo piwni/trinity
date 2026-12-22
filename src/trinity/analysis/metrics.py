@@ -18,6 +18,7 @@ import math
 import numpy as np
 import pandas as pd
 
+from trinity.analysis.sports import sport_family
 from trinity.models.common import Trend
 
 TAU_CTL = 42
@@ -29,7 +30,8 @@ def daily_tss(activities: pd.DataFrame) -> pd.DataFrame:
     """Continuous daily TSS series with columns combined/swim/bike/run (0-filled)."""
     if activities.empty:
         return pd.DataFrame(columns=["date", "combined", *SPORTS])
-    g = activities.groupby(["date", "sport"])["tss"].sum().unstack(fill_value=0.0)
+    g = (activities.groupby(["date", activities["sport"].map(sport_family)])["tss"]
+         .sum().astype(float).unstack(fill_value=0.0))
     # Combined = total fatigue across ALL sports (incl. strength/'other'), so
     # cross-training load is counted in CTL/ATL/ACWR/monotony.
     all_sports_total = g.sum(axis=1)
@@ -140,13 +142,14 @@ def weekly_summary(activities: pd.DataFrame, weeks: int = 4) -> list[dict]:
     df = activities.copy()
     df["dt"] = pd.to_datetime(df["date"])
     df["week"] = df["dt"].dt.to_period("W-SUN").dt.start_time
+    family = df["sport"].map(sport_family)
     rows = []
     for week, part in df.groupby("week"):
         rows.append({
             "week_start": week.date().isoformat(),
             "tss": round(float(part["tss"].sum()), 1),
             "hours": round(float(part["duration_s"].sum()) / 3600, 2),
-            "by_sport_tss": {s: round(float(part[part.sport == s]["tss"].sum()), 1) for s in SPORTS},
+            "by_sport_tss": {s: round(float(part[family[part.index] == s]["tss"].sum()), 1) for s in SPORTS},
         })
     return rows[-weeks:]
 
@@ -192,7 +195,7 @@ def durability_by_sport(activities: pd.DataFrame, weeks: int = 8) -> dict:
     recent = activities[activities["date"] > as_of - dt.timedelta(weeks=weeks)]
     out = {}
     for s in SPORTS:
-        part = recent[recent.sport == s]
+        part = recent[recent["sport"].map(sport_family) == s]
         dec = part["decoupling_pct"].dropna() if "decoupling_pct" in part else pd.Series(dtype=float)
         ef = part["efficiency_factor"].dropna() if "efficiency_factor" in part else pd.Series(dtype=float)
         fade = part["fade_pct"].dropna() if "fade_pct" in part else pd.Series(dtype=float)
@@ -227,6 +230,5 @@ def sessions_per_week_by_sport(activities: pd.DataFrame, weeks: int = 6) -> dict
         return {}
     as_of = max(activities["date"])
     recent = activities[activities["date"] > as_of - dt.timedelta(weeks=weeks)]
-    return {
-        s: round(len(recent[recent.sport == s]) / weeks, 2) for s in SPORTS
-    }
+    counts = recent["sport"].map(sport_family).value_counts()
+    return {s: round(int(counts.get(s, 0)) / weeks, 2) for s in SPORTS}

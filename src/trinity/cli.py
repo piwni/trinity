@@ -11,6 +11,9 @@
     trinity shoes       flag each running shoe against its lifespan (+persist)
     trinity validate    run the deterministic guardrails against a plan JSON
     trinity push        validate then push a plan to intervals.icu (gated)
+    trinity push-session   put one session on the calendar and check it arrived
+    trinity review-session planned vs done for one day's session (+persist)
+    trinity review-week    planned vs done for one week (+persist)
     trinity build-plan     lint a season spec, then build its plan JSON
     trinity build-report   build the HTML season report for a spec
     trinity build-horizon  build the short "this week to year end" view
@@ -21,6 +24,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
@@ -47,10 +51,16 @@ from trinity.connectors import fitatu, food_concepts, food_mappings
 from trinity.connectors.fetch import fetch_all
 from trinity.connectors.fooddata import FoodDataClient
 from trinity.connectors.intervals import IntervalsClient
-from trinity.models.plan import PlanInputs, TrainingPlan
+from trinity.models.plan import PlanInputs, PlannedSession, TrainingPlan
 from trinity.models.profile import AthleteProfile
 from trinity.planning.gate import validate_with_profile
-from trinity.planning.workout_builder import garmin_sync_warnings, plan_to_events
+from trinity.planning.workout_builder import (
+    WorkoutBuildError,
+    garmin_sync_warnings,
+    plan_to_events,
+    session_external_id,
+    session_to_event,
+)
 from trinity.storage.io import load_json, save_json
 from trinity.storage.paths import (
     active_plan_path,
@@ -63,9 +73,12 @@ from trinity.storage.paths import (
     nutrition_digest_path,
     plan_path,
     profile_path,
+    push_overrides_path,
     readiness_path,
+    session_review_path,
     shoes_ledger_path,
     shoes_report_path,
+    week_review_path,
 )
 
 app = typer.Typer(add_completion=False, help="Triathlete analysis + AI training planning.")
@@ -239,7 +252,7 @@ def durability(
         if sport not in ("Run", "Ride", "VirtualRide"):
             continue
         try:
-            streams = {x["type"]: x["data"] for x in client._get(f"/activity/{a['id']}/streams")}
+            streams = {k: v["data"] for k, v in client.get_streams(a["id"]).items()}
         except Exception:
             continue
         if "distance" not in streams or "heartrate" not in streams:
@@ -329,8 +342,8 @@ def aero(
         if not acts:
             continue
         a = max(acts, key=lambda x: x["distance"])
-        det = client._get(f"/activity/{a['id']}")
-        st = {x["type"]: x for x in client._get(f"/activity/{a['id']}/streams")}
+        det = client.get_activity(a["id"])
+        st = client.get_streams(a["id"])
         df = _pd.DataFrame({
             "t": st["time"]["data"], "dist": st["distance"]["data"],
             "alt": st["altitude"]["data"] if "altitude" in st else 0.0,
@@ -751,6 +764,259 @@ def push(
     client = IntervalsClient()
     result = client.push_events(events, upsert=True)
     console.print(f"[green]Pushed[/] {len(events)} events to intervals.icu: {result}")
+
+
+# --- single sessions and reviews -------------------------------------------
+@contextmanager
+def _intervals_errors():
+    """Turn a failed intervals.icu call into one readable line."""
+    import httpx
+
+    try:
+        yield
+    except httpx.HTTPStatusError as exc:
+        code = exc.response.status_code
+        typer.echo(f"intervals.icu answered {code} for {exc.request.url.path}", err=True)
+        if code in (401, 403):
+            typer.echo("Check INTERVALS_API_KEY in .env, and that your shell does not export "
+                       "an old value: exported values win over .env.", err=True)
+        raise typer.Exit(1) from exc
+    except httpx.HTTPError as exc:
+        typer.echo(f"Could not reach intervals.icu: {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+
+def _threshold_anchors() -> dict[str, float]:
+    settings = load_settings()
+    found = {
+        "ftp_w": (settings.get("bike") or {}).get("ftp_w"),
+        "run_threshold_s_per_km": (settings.get("run") or {}).get("threshold_pace_s_per_km"),
+        "css_s_per_100m": (settings.get("swim") or {}).get("css_s_per_100m"),
+    }
+    return {k: float(v) for k, v in found.items() if v}
+
+
+@app.command(name="push-session")
+def push_session(
+    session_file: Path = typer.Argument(..., help="One session as JSON (a PlannedSession)."),
+    time: str = typer.Option(None, help="Start time HH:MM. Default: keep the time of the event it replaces."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Show the event, push nothing."),
+    override: str = typer.Option(None, help="Reason for pushing hard work on a red-readiness day. Recorded."),
+):
+    """Put one session on the calendar, then read it back to check it arrived.
+
+    Moderate and hard work is refused while readiness is red, unless --override
+    says why. The session replaces the planned one of the same sport that day.
+    """
+    from pydantic import ValidationError
+
+    from trinity.models.readiness import ReadinessReport
+    from trinity.planning import session_push as sp
+
+    if not session_file.is_file():
+        typer.echo(f"No such file: {session_file}", err=True)
+        raise typer.Exit(2)
+    try:
+        session = PlannedSession.model_validate(load_json(session_file))
+        start = dt.time.fromisoformat(time) if time else None
+        if not session.planned_duration_s:
+            session.planned_duration_s = sp.structure_duration_s(session.structure)
+        event = session_to_event(session)
+    except (ValidationError, WorkoutBuildError, ValueError) as exc:
+        typer.echo(f"Cannot build the session: {exc}", err=True)
+        raise typer.Exit(2) from exc
+
+    intensity = sp.effective_intensity(session, _threshold_anchors())
+    if intensity is not session.intensity_class:
+        typer.echo(f"note: labelled {session.intensity_class.value}, but its content is {intensity.value}")
+    rep_data = load_json(readiness_path())
+    report = ReadinessReport.model_validate(rep_data) if rep_data else None
+    gate = sp.readiness_gate(session, intensity, report)
+    if gate.message:
+        typer.echo(f"{'BLOCKED' if gate.blocked else 'warning'}: {gate.message}", err=gate.blocked)
+    if gate.blocked and not (override or "").strip():
+        typer.echo("Push an easy session instead, or pass --override \"reason\".", err=True)
+        raise typer.Exit(1)
+
+    client = IntervalsClient()
+    external_id = session.external_id or session_external_id(session.date, session.sport, session.name)
+    with _intervals_errors():
+        existing = client.list_events(session.date, session.date)
+    try:
+        replaced = sp.event_to_replace(session, external_id, existing)
+    except sp.SessionPushError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
+    if replaced:
+        external_id = replaced["external_id"]
+        start = start or sp.event_time(replaced)
+        typer.echo(f"replaces: {replaced.get('name')} ({replaced['start_date_local'][11:16]})")
+    event["external_id"] = external_id
+    if start:
+        event["start_date_local"] = dt.datetime.combine(session.date, start).isoformat()
+
+    typer.echo(f"{session.date:%a %Y-%m-%d} {event['start_date_local'][11:16]}  {event['name']}  "
+               f"[{session.sport.value}, {intensity.value}, {session.planned_duration_s // 60} min]")
+    typer.echo(event.get("description") or "")
+    if dry_run:
+        typer.echo("Dry run: nothing pushed.")
+        return
+
+    with _intervals_errors():
+        client.push_events([event], upsert=True)
+        stored = next((e for e in client.list_events(session.date, session.date)
+                       if e.get("external_id") == external_id), None)
+    if gate.blocked:
+        path = push_overrides_path()
+        log = load_json(path, default=[])
+        log.append({"pushed_at": dt.datetime.now(dt.UTC).isoformat(), "external_id": external_id,
+                    "session": session.name, "date": session.date.isoformat(),
+                    "intensity": intensity.value, "readiness_date": report.date.isoformat(),
+                    "reason": override.strip()})
+        save_json(path, log)
+        typer.echo(f"override recorded in {path}")
+    if client.offline:
+        typer.echo("Offline: event stored locally. Steps are only checked against intervals.icu.")
+        return
+    problems = sp.stored_problems(session, stored)
+    if problems:
+        typer.echo("Pushed, but intervals.icu did not store it as written:", err=True)
+        for p in problems:
+            typer.echo(f"  - {p}", err=True)
+        raise typer.Exit(1)
+    typer.echo("Pushed and checked: every step arrived with its target."
+               if session.structure else "Pushed and checked. It has no structured steps.")
+
+
+def _mmss(seconds: float | None) -> str:
+    return "-" if not seconds else f"{int(round(seconds)) // 60}:{int(round(seconds)) % 60:02d}"
+
+
+@app.command(name="review-session")
+def review_session(
+    date: str = typer.Option(None, help="Day to review (YYYY-MM-DD). Default: today."),
+    sport: str = typer.Option(None, help="swim, bike or run. Default: every one done that day."),
+):
+    """Planned vs done for one day's session: load, reps and drift.
+
+    Reads the activity straight from intervals.icu, so it works minutes after the
+    session has synced, without a fetch.
+    """
+    from trinity.analysis import session_review as sr
+    from trinity.connectors import synthetic
+
+    client = IntervalsClient()
+    day = _date_option(date, "--date") or (synthetic.ANCHOR_END if client.offline else dt.date.today())
+    if sport and sport not in sr.REVIEWED_SPORTS:
+        typer.echo(f"Unknown --sport '{sport}'. Use one of: {', '.join(sr.REVIEWED_SPORTS)}.", err=True)
+        raise typer.Exit(2)
+    plan = load_json(active_plan_path()) or {}
+    sessions = [s for w in plan.get("weeks", []) for s in w["sessions"] if s["date"] == day.isoformat()]
+    anchors = _threshold_anchors()
+    with _intervals_errors():
+        acts = client.list_activities(day, day)
+        events = client.list_events(day, day)
+        found = 0
+        for name in [sport] if sport else sr.REVIEWED_SPORTS:
+            act, others = sr.pick_activity(acts, name)
+            if act is None:
+                continue
+            found += 1
+            review = sr.build_review(
+                day, name, act, others=others,
+                planned=sr.pick_planned(name, act, events, sessions),
+                detail=client.get_activity(act["id"], intervals=True),
+                streams=client.get_streams(act["id"]), anchors=anchors)
+            out = session_review_path(day, name)
+            save_json(out, review)
+            _print_session_review(review)
+            typer.echo(f"  saved {out}")
+    if not found:
+        typer.echo(f"No {sport or 'swim, bike or run'} activity on {day}.", err=True)
+        raise typer.Exit(1)
+
+
+def _print_session_review(r: dict) -> None:
+    done, plan, vs = r["done"], r["planned"], r["vs_plan"]
+    typer.echo(f"{r['date']} {r['sport']}: {done['name'] or done['type']}")
+
+    def line(label: str, minutes: float | None, tss: float | None, extra: str = "") -> None:
+        mins = "-" if not minutes else f"{minutes / 60:.0f} min"
+        typer.echo(f"  {label:<8} {mins:>8}  {'-' if not tss else f'{tss:.0f}':>4} TSS  {extra}".rstrip())
+
+    if plan:
+        line("planned", plan["duration_s"], plan["tss"], f"{plan['name']} ({plan['source']})")
+    effort = (f"{done['avg_w']:.0f} W" if done.get("avg_w") else
+              f"{_mmss(done['pace_s_per_km'])}/km" if done.get("pace_s_per_km") else
+              f"{_mmss(done['pace_s_per_100m'])}/100m" if done.get("pace_s_per_100m") else "")
+    hr = f"HR {done['avg_hr']:.0f}" if done.get("avg_hr") else ""
+    line("done", done["duration_s"], done["tss"], "  ".join(x for x in (effort, hr) if x))
+    if vs["duration_pct"] is not None:
+        tss = "" if vs["tss_pct"] is None else f", TSS {vs['tss_pct']:+.0f}%"
+        typer.echo(f"  vs plan: time {vs['duration_pct']:+.0f}%{tss}")
+    if reps := r["reps"]:
+        show = (lambda v: f"{v:.0f} W") if reps["measure"] == "avg_w" else _mmss
+        lengths = "/".join(_mmss(x["duration_s"]) for x in reps["reps"])
+        typer.echo(f"  reps: {reps['count']} ({lengths}), mean {show(reps['mean'])}, first {show(reps['first'])}, "
+                   f"last {show(reps['last'])} (fade {reps['fade_pct']:+.1f}%)")
+    if d := r["drift"]:
+        typer.echo(f"  drift: decoupling {d['decoupling_pct']:+.1f}%, HR {d['first_half_hr']:.0f} -> "
+                   f"{d['second_half_hr']:.0f}")
+    for n in r["notes"]:
+        typer.echo(f"  note: {n}")
+    for m in r["missing"]:
+        typer.echo(f"  missing: {m}")
+
+
+@app.command(name="review-week")
+def review_week(
+    week: str = typer.Option(None, help="Any day of the week to review (YYYY-MM-DD). Default: the last week with data."),
+):
+    """Planned vs done for one week: sessions, load and recovery. Works offline."""
+    from trinity.analysis import week_review as wr
+
+    acts, well = _load_frames()
+    if acts.empty:
+        typer.echo("No activities. Run `trinity fetch` first.", err=True)
+        raise typer.Exit(1)
+    as_of = data_as_of(acts, well)
+    monday = wr.monday_of(_date_option(week, "--week") or as_of)
+    if monday > as_of:
+        typer.echo(f"No data for the week of {monday}: stored data ends {as_of}. "
+                   "Run `trinity fetch`.", err=True)
+        raise typer.Exit(1)
+    r = wr.build_review(monday, acts, well, load_json(active_plan_path()), data_through=as_of)
+    out = week_review_path(monday)
+    save_json(out, r)
+
+    t = r["totals"]
+    head = f"Week {r['week_start']} to {r['week_end']}"
+    if r["phase"]:
+        head += f"  [{r['phase']}{', recovery week' if r['is_recovery'] else ''}]"
+    typer.echo(head)
+    typer.echo(f"  {'':<9}{'sessions':>9}{'hours':>14}{'km':>8}{'TSS':>12}")
+    for name, s in r["by_sport"].items():
+        sessions = f"{s['sessions']}/{s['planned_sessions']}"
+        hours, tss = f"{s['hours']:.1f}/{s['planned_hours']:.1f}", f"{s['tss']}/{s['planned_tss']}"
+        typer.echo(f"  {name:<9}{sessions:>9}{hours:>14}{s['km']:>8.1f}{tss:>12}")
+    pct = "" if t["tss_pct_of_plan_so_far"] is None else f" ({t['tss_pct_of_plan_so_far']}% of plan so far)"
+    typer.echo(f"  total: {t['hours']:.1f} h, {t['tss']} TSS{pct}")
+    for key, label in (("missed", "missed"), ("extra", "not in plan")):
+        for s in r["sessions"][key]:
+            typer.echo(f"  {label}: {s['date']} {s['sport']} {s['name'] or ''} ({s['minutes']} min)")
+    if end := r["load"]["end"]:
+        change = r["load"]["ctl_change"]
+        typer.echo(f"  fitness (CTL) {end['ctl']:.1f}"
+                   + ("" if change is None else f", {change:+.1f} this week")
+                   + ("" if end.get("tsb") is None else f"; form (TSB) {end['tsb']:+.1f}"))
+    rec = r["recovery"]
+    if rec.get("hrv_ms"):
+        typer.echo(f"  HRV {rec['hrv_ms']} ms (60d {rec['hrv_baseline_60d_ms']}), resting HR "
+                   f"{rec['resting_hr_bpm']} (60d {rec['resting_hr_baseline_bpm']}), "
+                   f"sleep {rec['sleep_hours']} h")
+    for m in r["missing"]:
+        typer.echo(f"  missing: {m}")
+    typer.echo(f"  saved {out}")
 
 
 # --- season specs and reports ----------------------------------------------

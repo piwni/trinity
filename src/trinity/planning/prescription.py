@@ -39,6 +39,10 @@ RATE: dict[tuple[Sport, IntensityClass], float] = {
 # A session whose prescribed work exceeds this share of its duration is not easy.
 QUALITY_SHARE_FOR_UPGRADE = 0.10
 
+# Share of threshold from which a step or a lap counts as work rather than easy
+# running, riding or swimming. Swim is higher because easy swimming sits close to CSS.
+WORK_FROM = {Sport.BIKE: 0.76, Sport.RUN: 0.82, Sport.SWIM: 0.92, Sport.OTHER: 0.80}
+
 # IF implied by named targets, per sport.
 _KEYWORD_IF: list[tuple[str, dict[Sport, float]]] = [
     (r"IM[- ]pace|marathon pace|\bMP\b", {Sport.RUN: 0.84, Sport.BIKE: 0.76}),

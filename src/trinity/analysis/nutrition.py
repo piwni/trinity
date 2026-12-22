@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from trinity.analysis import metrics
+from trinity.analysis.sports import sport_family
 from trinity.connectors import fitatu
 from trinity.knowledge import load_nutrition_rules
 from trinity.models.common import Provenance, Trend
@@ -47,11 +48,6 @@ _MET = {
 # ride's work isn't over-counted.
 _NP_TO_AVG_W = 0.95
 
-_BIKE_SPORTS = {"bike", "ride", "virtualride", "ebikeride"}
-_SWIM_SPORTS = {"swim", "openwaterswim"}
-_RUN_SPORTS = {"run", "trailrun", "treadmill"}
-_STRENGTH_SPORTS = {"weighttraining", "workout", "yoga"}
-
 
 def _run_met(speed_kmh: float) -> float | None:
     """MET for level running from the ACSM metabolic equation.
@@ -67,19 +63,6 @@ def _run_met(speed_kmh: float) -> float | None:
     if not (6.0 <= speed_kmh <= 25.0):
         return None
     return (0.2 * (speed_kmh * 1000 / 60) + 3.5) / 3.5
-
-
-def _sport_family(sport: str) -> str:
-    s = (sport or "").lower()
-    if s in _BIKE_SPORTS:
-        return "bike"
-    if s in _RUN_SPORTS:
-        return "run"
-    if s in _SWIM_SPORTS:
-        return "swim"
-    if s in _STRENGTH_SPORTS:
-        return "strength"
-    return "other"
 
 
 def athlete_weight(profile: AthleteProfile | None, wellness: pd.DataFrame) -> tuple[float, str]:
@@ -121,7 +104,7 @@ def exercise_energy_by_day(activities: pd.DataFrame, weight: float) -> pd.DataFr
         return pd.DataFrame(columns=["date", "exercise_kcal", "exercise_hours"])
     df = activities.copy()
     dur_h = df["duration_s"].fillna(0) / 3600.0
-    fam = df["sport"].map(_sport_family)
+    fam = df["sport"].map(sport_family)
     intensity = df.get("intensity_class")
     if intensity is None:
         intensity = pd.Series(["moderate"] * len(df), index=df.index)

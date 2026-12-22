@@ -111,6 +111,9 @@ cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 | `trinity shoes` | Flag each running shoe against its lifespan. Ledger: `data/shoes/pairs.yaml`. |
 | `trinity validate PLAN.json` | Run the deterministic guardrails. Exits non-zero on errors. |
 | `trinity push PLAN.json` | Validate, then upsert the plan's events to intervals.icu. `--dry-run` writes them to a file instead. |
+| `trinity push-session SESSION.json` | Put one session on the calendar in place of the planned one, then read it back to check every step and target arrived. Refuses moderate or hard work on a red-readiness day unless `--override "reason"`. |
+| `trinity review-session --date D` | Planned vs done for one day: load, the reps one by one, first half vs second half. |
+| `trinity review-week --week D` | Planned vs done for one week: sessions done, moved, missed and extra, load, recovery. |
 | `trinity build-plan SPEC.yaml` | Lint a season spec, then build its plan JSON. |
 | `trinity build-report SPEC.yaml` | Build the HTML season report from the spec, plan, profile and history. |
 | `trinity build-horizon SPEC.yaml` | Short view of a plan, by default this week to the year's end. |

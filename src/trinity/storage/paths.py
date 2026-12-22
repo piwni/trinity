@@ -7,6 +7,7 @@ stay readable.
 
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
 
 from trinity.config import get_config
@@ -73,6 +74,19 @@ def active_plan_path(athlete: str = DEFAULT_ATHLETE) -> Path:
 
 def plan_path(plan_id: str) -> Path:
     return get_config().plans_dir / f"{plan_id}.json"
+
+
+def push_overrides_path(athlete: str = DEFAULT_ATHLETE) -> Path:
+    """Sessions pushed against red readiness, each with the reason given."""
+    return get_config().plans_dir / f"{athlete}-push-overrides.json"
+
+
+def session_review_path(day: dt.date, sport: str) -> Path:
+    return get_config().context_dir / f"session-{day.isoformat()}-{sport}.json"
+
+
+def week_review_path(monday: dt.date) -> Path:
+    return get_config().context_dir / f"week-{monday.isoformat()}.json"
 
 
 def calendar_path(athlete: str = DEFAULT_ATHLETE) -> Path:

@@ -71,6 +71,43 @@ class IntervalsClient:
             params={"oldest": oldest.isoformat(), "newest": newest.isoformat()},
         )
 
+    def get_activity(self, activity_id: str | int, *, intervals: bool = False) -> dict:
+        """One activity's full record. ``intervals=True`` adds its laps and reps
+        under ``icu_intervals``. Offline activities are summaries without laps."""
+        if self.offline:
+            for a in synthetic.generate()["activities"]:
+                if str(a.get("id")) == str(activity_id):
+                    return a
+            raise LookupError(f"no activity {activity_id} in the offline data")
+        return self._get(f"/activity/{activity_id}",
+                         params={"intervals": "true"} if intervals else None)
+
+    def get_streams(self, activity_id: str | int,
+                    types: list[str] | None = None) -> dict[str, dict]:
+        """Per-second streams keyed by type.
+
+        Each value is the provider's own stream object: the samples are in
+        ``data``, and ``latlng`` carries longitude in ``data2``. Empty offline,
+        because the synthetic athlete has no streams.
+        """
+        if self.offline:
+            return {}
+        streams = self._get(f"/activity/{activity_id}/streams",
+                            params={"types": ",".join(types)} if types else None)
+        return {s["type"]: s for s in streams}
+
+    def list_events(self, oldest: dt.date, newest: dt.date) -> list[dict]:
+        """Calendar events (planned workouts, races, notes) in a date range.
+        Offline, these are the events written by ``push_events``."""
+        if self.offline:
+            stored = load_json(self._offline_events_path(), default={"events": []})
+            return [e for e in stored["events"]
+                    if oldest <= _date_of(e["start_date_local"]) <= newest]
+        return self._get(
+            f"/athlete/{self.athlete_id}/events",
+            params={"oldest": oldest.isoformat(), "newest": newest.isoformat()},
+        )
+
     def get_sport_settings(self) -> dict:
         """Anchors: FTP/eFTP, threshold pace, CSS, LTHR, VO2max estimate.
 
@@ -84,10 +121,13 @@ class IntervalsClient:
         return _map_athlete_settings(athlete)
 
     # --- writes ------------------------------------------------------------
+    def _offline_events_path(self):
+        return self.config.raw_dir / "intervals" / "_pushed_events.json"
+
     def push_events(self, events: list[dict], upsert: bool = True) -> dict:
         """Bulk upsert calendar events (workouts/races/notes) keyed by external_id."""
         if self.offline:
-            path = self.config.raw_dir / "intervals" / "_pushed_events.json"
+            path = self._offline_events_path()
             existing = load_json(path, default={"events": []})
             by_id = {e.get("external_id"): e for e in existing["events"] if e.get("external_id")}
             for e in events:

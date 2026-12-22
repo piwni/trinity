@@ -114,3 +114,17 @@ def test_short_distances_use_mtr_because_intervals_reads_m_as_minutes():
 def test_long_distances_stay_in_km():
     assert _distance(Sport.SWIM, 1500) == "- 1.5km"
     assert _distance(Sport.RUN, 10000) == "- 10km"
+
+
+def test_watts_and_heart_rate_targets_name_their_unit():
+    """A bare "%" is read as percent of FTP, and dropped watts leave no target at all."""
+    watts = _paced(Sport.BIKE, Target(type=TargetType.POWER, low_abs=270, high_abs=288))
+    assert watts == "- 3m 270-288w"
+    hr = _paced(Sport.RUN, Target(type=TargetType.HR, low_pct=0.80, high_pct=0.88))
+    assert hr == "- 3m 80-88% LTHR"
+
+
+def test_warmup_and_cooldown_get_their_heading():
+    text = _paced(Sport.BIKE, Target(type=TargetType.POWER, low_pct=0.55), StepKind.WARMUP)
+    assert text == "Warmup\n- 3m 55%"
+    assert parse_workout_text(text) == [{"type": "step"}]
