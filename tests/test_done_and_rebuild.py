@@ -195,3 +195,29 @@ def test_help_shows_colon_formats_as_written():
         texts = [cmd.help or "", *(getattr(p, "help", None) or "" for p in cmd.params)]
         for text in texts:
             assert Emoji.replace(text) == text, f"{name}: {text}"
+
+
+def _pushed(tmp_data_dir, plan: dict, *args) -> list[str]:
+    from trinity.storage.io import save_json
+    path = plan_path("t-push")
+    save_json(path, plan)
+    res = runner.invoke(app, ["push", str(path), "--dry-run", "--no-set-active", *args])
+    assert res.exit_code == 0, res.output
+    out = path.parent / "t-push-events.json"
+    return [e["start_date_local"][:10] for e in load_json(out)["events"]] if out.exists() else []
+
+
+def test_push_leaves_past_and_finished_days_alone(tmp_data_dir):
+    today = dt.date.today()
+    monday = today - dt.timedelta(days=today.weekday())
+    day = {k: (today + dt.timedelta(days=k)).isoformat() for k in (-1, 0, 1, 2)}
+    sessions = [{"date": day[k], "sport": "run", "name": f"Run {k}", "planned_tss": 30,
+                 "planned_duration_s": 1800, "done": k == 0} for k in day]
+    plan = {"plan_id": "t-push", "athlete_id": "athlete", "starting_ctl": 40,
+            "start_date": monday.isoformat(), "weeks": [
+        {"week_index": 1, "start_date": monday.isoformat(), "phase": "base", "sessions": sessions}]}
+    plan["waivers"] = [{"code": i.code, "reason": "Only the push range is under test."}
+                       for i in validate_plan(TrainingPlan.model_validate(plan)).errors]
+    assert _pushed(tmp_data_dir, plan) == [day[1], day[2]]
+    assert _pushed(tmp_data_dir, plan, "--end", day[1]) == [day[1]]
+    assert _pushed(tmp_data_dir, plan, "--start", day[-1], "--end", day[1]) == [day[-1], day[1]]

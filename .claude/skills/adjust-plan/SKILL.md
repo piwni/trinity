@@ -32,8 +32,15 @@ plan, keep it safe via the same validator, and re-push only the changed events.
      sessions, preserve the weekly intent, and re-balance the block. For a new or
      moved race, recompute phases/taper backwards from the new date.
 
-3. **Edit the active plan JSON** minimally — change only the affected weeks/
-   sessions. Keep each session's `external_id` stable so the push updates (not
+3. **Edit the season spec** (`data/specs/<season>.yaml`) if the plan was built
+   from one. Change only the affected weeks and sessions, and leave weeks already
+   trained as they were planned; what was done goes in with `mark-done`. Then:
+   ```bash
+   uv run trinity rebuild data/specs/<season>.yaml
+   ```
+   Editing the plan JSON instead would be lost at the next rebuild.
+
+   **If there is no spec**, edit the active plan JSON minimally. Keep each session's `external_id` stable so the push updates (not
    duplicates) existing calendar events. If you must drop a session, remove it.
 
 4. **Re-validate and re-push**:
@@ -42,7 +49,15 @@ plan, keep it safe via the same validator, and re-push only the changed events.
    uv run trinity push data/plans/athlete-active.json --target intervals
    ```
    If validation now fails (e.g. compressing sessions broke the ramp/taper),
-   fix it before pushing. Never push with errors.
+   fix it before pushing. Never push with errors. `training-plan` says when an
+   error may be accepted with a reason.
+
+   `push` updates events and adds new ones. It does not remove a session you
+   dropped, or the old event of one you renamed or moved. List those for the
+   athlete to delete from the calendar.
+
+For a change to a single day, `daily-session` is quicker and checks that the
+workout arrived.
 
 ## Rules
 - The readiness flag is a gate, not a suggestion: a RED flag overrides the

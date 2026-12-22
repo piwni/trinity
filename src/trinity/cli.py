@@ -740,13 +740,22 @@ def validate(plan_file: Path = typer.Argument(..., help="Path to a plan JSON."))
 def push(
     plan_file: Path = typer.Argument(..., help="Path to a plan JSON."),
     target: str = typer.Option("intervals", help="Push target (currently: intervals)."),
+    start: str = typer.Option(None, help="First day to push (YYYY-MM-DD). Default: today."),
+    end: str = typer.Option(None, help="Last day to push (YYYY-MM-DD). Default: the end of the plan."),
     dry_run: bool = typer.Option(False, help="Build + validate events but do not push."),
     set_active: bool = typer.Option(True, help="Record this as the active plan."),
 ):
-    """Validate (gate) then push a plan to intervals.icu."""
+    """Validate (gate) then push a plan to intervals.icu.
+
+    Days already behind you stay as they are on the calendar, and so do sessions
+    marked done. Every other day in range gets the plan's version, including a
+    day changed earlier with `push-session`.
+    """
     if target != "intervals":
         console.print(f"[red]Unsupported target '{target}'. Only 'intervals' is supported.[/]")
         raise typer.Exit(2)
+    first = _date_option(start, "--start") or dt.date.today()
+    last = _date_option(end, "--end") or dt.date.max
     plan = TrainingPlan.model_validate(load_json(plan_file))
 
     # Stamp provenance inputs.
@@ -758,8 +767,13 @@ def push(
         console.print("[red]Push blocked: fix validation errors first.[/]")
         raise typer.Exit(1)
 
-    events = plan_to_events(plan)
-    for w in garmin_sync_warnings(plan):
+    chosen = plan.model_copy(update={"weeks": [
+        w.model_copy(update={"sessions": [s for s in w.sessions
+                                          if first <= s.date <= last and not s.done]})
+        for w in plan.weeks]})
+    events = plan_to_events(chosen)
+    skipped = len(plan.all_sessions()) - len(events)
+    for w in garmin_sync_warnings(chosen):
         console.print(f"[yellow]garmin-sync:[/] {w}")
 
     # Persist the (now stamped) plan and active pointer.
@@ -767,6 +781,11 @@ def push(
     if set_active:
         save_json(active_plan_path(plan.athlete_id), plan.model_dump(mode="json"))
 
+    if skipped:
+        console.print(f"{skipped} session(s) left alone: outside the range or already done")
+    if not events:
+        console.print("[yellow]Nothing to push in that range.[/]")
+        return
     if dry_run:
         out = get_config().plans_dir / f"{plan.plan_id}-events.json"
         save_json(out, {"events": events})

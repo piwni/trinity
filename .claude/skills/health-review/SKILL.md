@@ -83,6 +83,18 @@ faster.
    6. **For the coach** — what, if anything, should change in training until
       this is resolved. Be specific: hold load, drop intensity, or no change.
 
+## Note for a physician
+
+When the athlete wants something to take to a physician, write one page of markdown to
+`data/reports/physician-note-<date>.md`: who the athlete is in two lines, the question,
+the findings with dates and the lab's own ranges, what is not known, and what you would like
+answered. No diagnosis, and no training jargon without an explanation. Then:
+```bash
+uv run trinity render-pdf data/reports/physician-note-<date>.md
+```
+Ask which language they need it in. The file stays in the data directory; the
+athlete decides who sees it.
+
 ## Rules
 - Health data is the most private thing in this project. Keep it in the data
   directory; do not paste values into web searches or any outside service.

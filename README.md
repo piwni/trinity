@@ -14,6 +14,9 @@ and adjust a periodized triathlon plan. Every plan is checked by a
 every training adjustment is **gated by a readiness module** so the AI can't
 ramp you into the ground.
 
+**New here? Start with the [runbook](docs/RUNBOOK.md)**: every job as a sentence to
+ask the coach and, where there is one, as commands to run by hand.
+
 > :warning: **Not medical advice.** See [`DISCLAIMER.md`](DISCLAIMER.md).
 
 ## Why this design
@@ -92,6 +95,12 @@ uv run trinity context
 cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 ```
 
+The agents live in the repository, so clone it to use them. For the commands alone:
+
+```bash
+uv tool install git+https://github.com/piwni/trinity@v0.1.0
+```
+
 ## Commands
 
 | Command | What it does |
@@ -110,7 +119,7 @@ cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 | `trinity health` | Build the bounded health digest: lab results against their ranges, plus wellness. |
 | `trinity shoes` | Flag each running shoe against its lifespan. Ledger: `data/shoes/pairs.yaml`. |
 | `trinity validate PLAN.json` | Run the deterministic guardrails. Exits non-zero on errors. |
-| `trinity push PLAN.json` | Validate, then upsert the plan's events to intervals.icu. `--dry-run` writes them to a file instead. |
+| `trinity push PLAN.json` | Validate, then upsert the plan's events to intervals.icu, from today on (`--start`, `--end` to choose). `--dry-run` writes them to a file instead. |
 | `trinity push-session SESSION.json` | Put one session on the calendar in place of the planned one, then read it back to check every step and target arrived. Refuses moderate or hard work on a red-readiness day unless `--override "reason"`. |
 | `trinity review-session --date D` | Planned vs done for one day: load, the reps one by one, first half vs second half. |
 | `trinity review-week --week D` | Planned vs done for one week: sessions done, moved, missed and extra, load, recovery. |
@@ -147,7 +156,7 @@ do the arithmetic.
 
 | Agent | Role | Reads | Rulebook (in `src/trinity/knowledge/`) | Skills |
 | --- | --- | --- | --- | --- |
-| **coach** | Leads. Builds and adjusts the profile and plan, talks to the athlete, and consults the other two. | `data/context/athlete.json` | `triathlon/` | `triathlete-profile`, `training-plan`, `adjust-plan` |
+| **coach** | Leads. Builds and adjusts the profile and plan, talks to the athlete, and consults the other two. | `data/context/athlete.json` | `triathlon/` | `triathlete-profile`, `training-plan`, `adjust-plan`, `daily-session`, `weekly-review` |
 | **doctor** | Reviews bloodwork, illness, injury and recovery markers. Flags what needs a physician; does not diagnose or prescribe. | `data/context/health-athlete.json` | `health/` | `health-review` |
 | **dietician** | Judges whether the athlete eats enough for the training, from food-log exports. | `data/context/nutrition-athlete.json` | `nutrition/` | `nutrition-review` |
 
@@ -172,11 +181,13 @@ A whole season can be described in one YAML spec and built without the agent.
 [`examples/`](examples/README.md) has real specs with their plans and reports.
 
 ```bash
-uv run trinity build-plan   SPEC.yaml                    # lint the spec, write the plan JSON
-uv run trinity validate     data/plans/<plan_id>.json    # run the guardrails
-uv run trinity build-report SPEC.yaml                    # HTML season report
-uv run trinity render-pdf   data/reports/<plan_id>.html  # print-ready PDF
+uv run trinity rebuild SPEC.yaml     # lint, plan, guardrails, HTML reports, PDFs
 ```
+
+`rebuild` stops at the first failure and leaves the last good plan in place. The
+steps are also separate commands: `build-plan`, `validate`, `build-report`,
+`build-horizon`, `render-pdf`. A plan that breaks a guardrail on purpose says so in
+the spec under `meta.waivers`, with a reason.
 
 The spec linter fails the build when the prose disagrees with the numbers
 (declared FTP/CdA values, fuel ceiling, split totals, calendar references) or
@@ -245,17 +256,17 @@ src/trinity/
                      # triathlon/ (coach), health/ (doctor), nutrition/ (dietician)
   connectors/        # intervals, openwearables, fitatu, fooddata (USDA), food
                      # concepts/mappings, dedup, fetch orchestration, synthetic athlete
-  analysis/          # metrics, readiness, races, durability, aero, nutrition,
+  analysis/          # metrics, readiness, reviews, durability, aero, nutrition,
                      # health, profile builder, context digest
-  planning/          # validator (guardrails), workout builder, season-spec
-                     # engine, spec lint, prescription parsing
+  planning/          # validator (guardrails), workout builder, session push,
+                     # season-spec engine, done log, spec lint
   reports/           # season report, short-horizon view, PDF rendering
   models/            # pydantic schemas (schema_version + provenance)
   storage/           # atomic JSON / CSV io, path conventions
 scripts/             # exploratory and one-off helpers
 examples/            # real season specs with data, plans and reports
 data/                # your data; git-ignored apart from fixtures/
-docs/                # integration guides
+docs/                # runbook and integration guides
 tests/               # offline tests, incl. a golden-file context digest
 .claude/agents/      # coach, doctor, dietician
 .claude/skills/      # their procedures (.cursor/skills links here)
@@ -274,6 +285,8 @@ Early v1: single athlete, runs locally, offline-capable, pushes to intervals.icu
 - [x] Three agents (coach, doctor, dietician), each with its own digest and rulebook
 - [x] Health digest from hand-entered lab results
 - [x] Installable: rulebooks ship in the package, commands run outside a checkout
+- [x] Daily loop: send a session, review it, close the week, rebuild the plan
+- [x] Runbook, CI and a tagged release
 - [ ] Importers for nutrition apps other than Fitatu
 - [ ] Live intervals.icu recording fixtures (vcr cassettes)
 - [ ] Open Wearables recovery wired into readiness by default
