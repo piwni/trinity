@@ -96,6 +96,18 @@ correlations yourself — read them from the digest.
    total energy if EA is low). Use the monthly trend (`monthly`) to note whether
    things are improving or drifting. Keep it specific to this athlete's numbers.
 
+## Note for a human dietitian
+
+When the athlete wants something to take to a dietitian, write one page of markdown to
+`data/reports/dietitian-note-<date>.md`: who the athlete is in two lines, the question,
+the findings with dates and the period they cover, what is not known, and what you would like
+answered. No diagnosis, and no training jargon without an explanation. Then:
+```bash
+uv run trinity render-pdf data/reports/dietitian-note-<date>.md
+```
+Ask which language they need it in. The file stays in the data directory; the
+athlete decides who sees it.
+
 ## Rules
 - Energy adequacy comes before "clean eating". Do not moralize about treats.
 - Be explicit about uncertainty and logging gaps; a sustained pattern beats any

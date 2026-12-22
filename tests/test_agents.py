@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ROOT / ".claude" / "agents"
 SKILLS = ROOT / ".claude" / "skills"
 TEAM = {
-    "coach": {"triathlete-profile", "training-plan", "adjust-plan"},
+    "coach": {"triathlete-profile", "training-plan", "adjust-plan", "daily-session", "weekly-review"},
     "doctor": {"health-review"},
     "dietician": {"nutrition-review"},
 }
@@ -91,3 +91,19 @@ def test_prompts_only_mention_commands_and_files_that_exist(path):
 
 def test_cursor_reads_the_same_skills():
     assert (ROOT / ".cursor" / "skills").resolve() == SKILLS.resolve()
+
+
+def test_the_session_example_in_the_daily_skill_builds():
+    from trinity.models.plan import PlannedSession
+    from trinity.planning.workout_builder import session_to_event
+    text = (SKILLS / "daily-session" / "SKILL.md").read_text(encoding="utf-8")
+    block = re.search(r"```json\n(.*?)```", text, re.S).group(1)
+    event = session_to_event(PlannedSession.model_validate_json(block))
+    assert "3x\n- 12m 240-250w" in event["description"]
+
+
+def test_the_waiver_example_in_the_plan_skill_is_valid():
+    from trinity.models.plan import Waiver
+    text = (SKILLS / "training-plan" / "SKILL.md").read_text(encoding="utf-8")
+    block = re.search(r"```yaml\n(.*?)```", text, re.S).group(1)
+    assert [Waiver(**w).week for w in yaml.safe_load(block)["meta"]["waivers"]] == [6]
