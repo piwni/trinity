@@ -24,6 +24,7 @@ import yaml
 
 from trinity.analysis.loaders import load_activities, load_wellness
 from trinity.models.plan import TrainingPlan
+from trinity.planning import done_log
 from trinity.planning.gate import validate_with_profile
 from trinity.storage.paths import plan_path, profile_path, reports_dir
 
@@ -61,6 +62,20 @@ _ICONS = {
         "</svg>"
     ),
 }
+
+
+def is_done(session: dict, through: dt.date | None) -> bool:
+    """Trained already: marked in the plan, or dated up to ``through``. The date
+    covers plans built before the plan JSON carried the mark."""
+    return bool(session.get("done")
+                or (through and session["date"] <= through.isoformat()))
+
+
+def prescription(session: dict) -> str:
+    """A session's text as HTML, with the note on what was done after it."""
+    text = esc(session.get("description") or "")
+    note = session.get("done_note")
+    return f"{text} <b>Done:</b> {esc(note)}".strip() if note else text
 
 
 def sport_icon(session: dict) -> str:
@@ -139,6 +154,7 @@ def build_report(spec_path: Path, out_html: Path | None = None) -> Path:
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     meta = spec["meta"]
     athlete = meta["athlete_id"]
+    through = done_log.done_through(meta["plan_id"], meta)
     out_html = out_html or reports_dir() / f"{meta['plan_id']}.html"
 
     prof = json.loads(profile_path(athlete).read_text())
@@ -474,13 +490,11 @@ def build_report(spec_path: Path, out_html: Path | None = None) -> Path:
             tag = ("<span class='tag t-race'>race</span>" if s["category"] == "RACE"
                    else t_tag(s["intensity_class"]))
             br = " <span class='tag t-moderate'>brick</span>" if s.get("is_brick") else ""
-            done = ""
-            if meta.get("done_through") and s["date"] <= str(meta["done_through"]):
-                done = " <span class='tag t-done'>done</span>"
+            done = " <span class='tag t-done'>done</span>" if is_done(s, through) else ""
             A(f"<tr><td class='day mono'>{esc(dn)}</td><td>{sport_icon(s)}{esc(s['name'])}{br}{done}</td>"
               f"<td>{tag}</td><td class='r mono'>{hms(s['planned_duration_s'])}</td>"
               f"<td class='r mono'>{s['planned_tss']:.0f}</td>"
-              f"<td class='small'>{esc(s.get('description') or '')}</td></tr>")
+              f"<td class='small'>{prescription(s)}</td></tr>")
         A("</table>")
 
     # 7. Rationale
@@ -492,7 +506,8 @@ def build_report(spec_path: Path, out_html: Path | None = None) -> Path:
     status = ("<b class='good'>PASS</b>" if report.ok else "<b class='bad'>FAIL</b>")
     A("<h2 class='pb'>8 &middot; Guardrail report</h2>")
     A(f"<p>Deterministic validator (<span class='mono'>trinity validate</span>), run at report "
-      f"time: {status} &mdash; {len(report.errors)} errors, {len(report.warnings)} advisory "
+      f"time: {status} &mdash; {len(report.errors)} errors, "
+      f"{len(report.waived)} accepted exceptions, {len(report.warnings)} advisory "
       "warnings. The season spec also passed the text lint (declared FTP/CdA values, fuel "
       "ceiling, split totals, calendar references, dated facts) before the plan was built.</p>")
     checks = [
@@ -517,8 +532,10 @@ def build_report(spec_path: Path, out_html: Path | None = None) -> Path:
         hits = [i for i in report.issues if i.code in codes]
         if not hits:
             res = "<span class='good'>pass</span>"
-        elif any(i.severity.value == "error" for i in hits):
-            res = f"<span class='bad'>{len(hits)} error(s)</span>"
+        elif blocking := [i for i in hits if i in report.errors]:
+            res = f"<span class='bad'>{len(blocking)} error(s)</span>"
+        elif accepted := [i for i in hits if i.waived_reason]:
+            res = f"<span class='warn'>{len(accepted)} accepted exception(s)</span>"
         else:
             res = f"<span class='warn'>{len(hits)} advisory</span>"
         A(f"<tr><td>{label}</td><td>{res}</td></tr>")
@@ -526,8 +543,9 @@ def build_report(spec_path: Path, out_html: Path | None = None) -> Path:
     if report.issues:
         A("<h3>Issues</h3><ul class='small'>")
         for i in report.issues:
-            A(f"<li><b>{esc(i.severity.value)}</b> <span class='mono'>{esc(i.code)}</span>: "
-              f"{esc(i.message)}</li>")
+            why = f" <i>Accepted: {esc(i.waived_reason)}</i>" if i.waived_reason else ""
+            A(f"<li><b>{'accepted' if why else esc(i.severity.value)}</b> "
+              f"<span class='mono'>{esc(i.code)}</span>: {esc(i.message)}{why}</li>")
         A("</ul>")
 
     # 9. Execute

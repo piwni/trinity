@@ -102,7 +102,7 @@ cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 | `trinity profile` | Build the provenance-tagged athlete profile; keeps agent-written interpretive fields. |
 | `trinity context` | Build the bounded context digest the agent reads. |
 | `trinity durability` | Aerobic decoupling and output fade from activity streams (needs live intervals.icu). |
-| `trinity aero` | Fit effective CdA from outdoor race rides (needs live intervals.icu). |
+| `trinity aero --races "DATE:NAME:KIT,..."` | Fit effective CdA from your outdoor race rides (needs live intervals.icu). |
 | `trinity fitatu-import` | Ingest Fitatu exports into the nutrition store. |
 | `trinity food-gaps` | Rank food-log products whose nutrient data is blank, by logged mass. |
 | `trinity food-map` | Resolve food concepts into product → USDA mappings, pinned once settled. |
@@ -117,6 +117,8 @@ cp .env.example .env   # add INTERVALS_API_KEY, set TRINITY_OFFLINE=false
 | `trinity build-plan SPEC.yaml` | Lint a season spec, then build its plan JSON. |
 | `trinity build-report SPEC.yaml` | Build the HTML season report from the spec, plan, profile and history. |
 | `trinity build-horizon SPEC.yaml` | Short view of a plan, by default this week to the year's end. |
+| `trinity mark-done SPEC.yaml --through D` | Record what has been trained, with `--note "DATE:SPORT:text"`. Kept in `data/plans/<plan_id>-done.yaml`, so the spec stays as planned. |
+| `trinity rebuild SPEC.yaml` | Plan, guardrails, reports and PDFs in one go. Stops at the first failure and leaves the last good plan in place. |
 | `trinity compare-plans A.yaml B.yaml` | Side-by-side view of two built plans: weekly totals, then every week that differs. |
 | `trinity render-pdf FILE` | Render a markdown note or an HTML report to a print-ready PDF (needs Chrome or Chromium). |
 

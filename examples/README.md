@@ -66,9 +66,13 @@ uv run trinity build-horizon examples/season-2028-b.yaml --start 2026-10-05 --la
 ```
 
 `trinity validate` prints every error and warning plus the projected race-day
-TSB, and exits non-zero while errors remain. The validator's rules keep getting
-stricter, so a plan generated under an older rulebook may need rebuilding
-before it passes.
+TSB, and exits non-zero while errors remain. All three examples pass. Where a plan
+breaks a rule on purpose, its spec says so under `meta.waivers`, with the week and
+the reason; the error stays visible as "accepted".
+
+The two 2028 pages in `data/reports/` were rendered from the athlete's full private
+history. Rebuilding them here gives the same plan but older fitness numbers,
+because `examples/data/` stops in June 2026.
 
 ## Using your own data
 

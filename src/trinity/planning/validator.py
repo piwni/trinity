@@ -44,6 +44,8 @@ class Issue(BaseModel):
     severity: Severity
     message: str
     week_index: int | None = None
+    # Set when the plan's spec accepts this error. It stays in the report.
+    waived_reason: str | None = None
 
 
 class ValidationReport(BaseModel):
@@ -55,7 +57,12 @@ class ValidationReport(BaseModel):
 
     @property
     def errors(self) -> list[Issue]:
-        return [i for i in self.issues if i.severity is Severity.ERROR]
+        """Errors that block a push: every error that is not waived."""
+        return [i for i in self.issues if i.severity is Severity.ERROR and not i.waived_reason]
+
+    @property
+    def waived(self) -> list[Issue]:
+        return [i for i in self.issues if i.waived_reason]
 
     @property
     def warnings(self) -> list[Issue]:
@@ -133,8 +140,24 @@ def validate_plan(
     _check_run_stacking(plan, report)
     _check_rest_weekday(plan, report)
 
+    _apply_waivers(plan, report)
     report.ok = len(report.errors) == 0
     return report
+
+
+def _apply_waivers(plan: TrainingPlan, report: ValidationReport) -> None:
+    """Mark accepted errors. A waiver that matches nothing is reported, so an old
+    exception cannot sit in the spec and silently accept a future error."""
+    errors = report.errors
+    for w in plan.waivers:
+        for week in w.weeks or [None]:
+            hits = [i for i in errors if i.code == w.code and week in (None, i.week_index)]
+            for i in hits:
+                i.waived_reason = w.reason
+            if not hits:
+                where = "" if week is None else f" in week {week}"
+                _add(report, "unused_waiver", Severity.WARNING,
+                     f"The spec waives {w.code}{where}, but there is no such error; remove it", week)
 
 
 def _add(report, code, severity, message, week_index=None):

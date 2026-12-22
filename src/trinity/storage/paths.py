@@ -76,6 +76,11 @@ def plan_path(plan_id: str) -> Path:
     return get_config().plans_dir / f"{plan_id}.json"
 
 
+def done_log_path(plan_id: str) -> Path:
+    """What has been trained so far on a plan, written by `trinity mark-done`."""
+    return get_config().plans_dir / f"{plan_id}-done.yaml"
+
+
 def push_overrides_path(athlete: str = DEFAULT_ATHLETE) -> Path:
     """Sessions pushed against red readiness, each with the reason given."""
     return get_config().plans_dir / f"{athlete}-push-overrides.json"
